@@ -13,7 +13,7 @@ function Banner({ premium }: { premium: boolean }) {
   const [i, setI] = useState(0);
   const slides = [
     premium
-      ? { t: "Tu plan Premium está activo", d: "Empieza tu entreno guiado de hoy.", cta: "Entrenar", href: "/hoy", fondo: "from-[#7a1f00] to-[#ff5a1f]", id: "press-hombro" }
+      ? { t: "Premium activo", d: "Tu entreno guiado de hoy te espera.", cta: "Entrenar", href: "/hoy", fondo: "from-[#7a1f00] to-[#ff5a1f]", id: "press-hombro" }
       : { t: "Entrena con IA", d: "Plan, nutrición y técnica a tu medida.", cta: "Activar Premium", href: "/configuracion", fondo: "from-[#7a1f00] to-[#ff5a1f]", id: "press-hombro" },
     { t: "Entra sin moverte", d: `Recorre ${gym.nombre} en 3D.`, cta: "Ver el gimnasio", href: "/mapa", fondo: "from-[#062f3d] to-[#1687a8]", id: "remo-trx" },
   ];
