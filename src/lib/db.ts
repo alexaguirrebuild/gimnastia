@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import fs from "node:fs";
 import path from "node:path";
+import { planLocal } from "./plan.ts";
 import { demoUsers, machineById, machines } from "./seed.ts";
 import type { MachineState, Plan, User, WorkoutLog } from "./types.ts";
 
@@ -22,7 +23,8 @@ function db() {
     const m = d.prepare("INSERT OR IGNORE INTO machines (id, usos) VALUES (?, ?)");
     machines.forEach((x, i) => m.run(x.id, 8 + ((i * 37) % 60))); // usos de ejemplo para el mapa de calor
     const u = d.prepare("INSERT OR IGNORE INTO users (id, data) VALUES (?, ?)");
-    demoUsers.forEach((x) => u.run(x.id, JSON.stringify(x)));
+    const p = d.prepare("INSERT OR IGNORE INTO plans (userId, data) VALUES (?, ?)");
+    for (const x of demoUsers) if (u.run(x.id, JSON.stringify(x)).changes) p.run(x.id, JSON.stringify(planLocal(x))); // la demo no depende de la red
   }).immediate();
   return (g.gymDb = d);
 }
