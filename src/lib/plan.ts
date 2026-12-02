@@ -89,7 +89,7 @@ export function alternativa(exerciseId: string, machines: Map<string, Machine>, 
   if (otra !== undefined) return { exerciseId, machineId: otra };
   const puntos = (e: Exercise) =>
     (e.musculos[0] === actual.musculos[0] ? 10 : 0) + 2 * e.musculos.filter((m) => actual.musculos.includes(m)).length
-    + (actual.analisis && e.analisis === actual.analisis ? 3 : 0) + (e.machineId ? 1 : 0);
+    + (actual.analisis && e.analisis === actual.analisis ? 3 : 0) + (e.machineId ? 4 : 0); // antes otra máquina libre que cambiar a peso corporal
   const mejor = exercises
     .filter((e) => e.id !== exerciseId && !enElPlan.includes(e.id) && permitido(e, u) && e.musculos.some((m) => actual.musculos.includes(m)) && maquinaLibre(e, machines, u.id) !== undefined)
     .sort((a, b) => puntos(b) - puntos(a))[0];

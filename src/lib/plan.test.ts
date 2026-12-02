@@ -69,7 +69,7 @@ test("alergias y dieta", () => {
 test("alternativa: otra unidad, mismo músculo, y la tuya no cuenta como ocupada", () => {
   assert.deepEqual(alternativa("cinta-inclinada", vivas(["cinta-1"]), lucia, []), { exerciseId: "cinta-inclinada", machineId: "cinta-2" });
   const alt = alternativa("sentadilla-goblet", vivas(["mancuernas"]), lucia, ["sentadilla-goblet"])!;
-  assert.equal(exerciseById.get(alt.exerciseId)!.analisis, "sentadilla");
+  assert.deepEqual(alt, { exerciseId: "sentadilla-smith", machineId: "smith" });
   assert.deepEqual(alternativa("prensa", vivas(["prensa"], lucia.id), lucia, []), { exerciseId: "prensa", machineId: "prensa" });
   const todo = alternativa("prensa", vivas(machines.map((m) => m.id)), lucia, []);
   assert.equal(todo?.machineId, null);
