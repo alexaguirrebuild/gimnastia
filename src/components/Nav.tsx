@@ -1,32 +1,54 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRef } from "react";
 import { useApp } from "./AppProvider";
+import { Icon, type Icono } from "./icons";
+import { IA, NORMALES } from "./secciones";
 
-const TABS = [
-  ["/hoy", "Hoy", "M4 9v6M8 6v12M16 6v12M20 9v6M8 12h8"],
-  ["/plan", "Plan", "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"],
-  ["/mapa", "Mapa", "M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20"],
-  ["/perfil", "Perfil", "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20.5c1.5-4 4.5-5.5 8-5.5s6.5 1.5 8 5.5"],
-] as const;
+const TABS: [string, string, Icono][] = [["/", "Inicio", "inicio"], ["/acceso", "Acceso", "qr"], ["/perfil", "Perfil", "perfil"]];
+const SIN_NAV = /^\/(tour|tecnica\/.+|entrenador\/.+)/;
+
+export function Cabecera({ titulo }: { titulo: string }) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const premium = useApp()?.d.premium;
+  const cerrar = () => menu.current?.close();
+  return (
+    <header className="sticky top-0 z-30 bg-suelo/95">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-[3rem_1fr_3rem] items-center px-2">
+        <button className="grid size-12 place-items-center" aria-label="Abrir el menú" onClick={() => menu.current?.showModal()}><Icon n="menu" className="size-8" /></button>
+        <p className="text-center text-lg font-semibold uppercase">{titulo}</p>
+        <Link className="grid size-12 place-items-center" aria-label="Configuración" href="/configuracion"><Icon n="ajustes" className="size-7" /></Link>
+      </div>
+      <dialog ref={menu} onClick={(e) => e.target === e.currentTarget && cerrar()} className="menu m-0 h-dvh max-h-none w-72 bg-panel text-texto backdrop:bg-black/70">
+        <nav aria-label="Menú" className="flex h-full flex-col gap-1 overflow-y-auto p-4">
+          <button className="grid size-12 place-items-center" aria-label="Cerrar el menú" onClick={cerrar}><Icon n="cerrar" /></button>
+          {[...NORMALES, ...IA].map((s) => (
+            <Link key={s.href} href={s.href} onClick={cerrar} className={`flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold active:bg-panel-2 ${s.ia && !premium ? "text-suave" : ""}`}>
+              <Icon n={s.icono} />{s.titulo}{s.ia && !premium && <Icon n="candado" className="ml-auto size-5" />}
+            </Link>
+          ))}
+          <Link href="/configuracion" onClick={cerrar} className="mt-auto flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold"><Icon n="ajustes" />Configuración</Link>
+        </nav>
+      </dialog>
+    </header>
+  );
+}
 
 export function Nav() {
   const path = usePathname();
-  const { sinConexion } = useApp();
-  if (!TABS.some(([href]) => path.startsWith(href))) return null;
+  const sinGuardar = useApp()?.sinGuardar;
+  if (SIN_NAV.test(path)) return null;
   return (
     <>
-      {sinConexion && <p role="status" className="fixed inset-x-0 top-0 z-50 bg-ocupada px-4 py-2 text-center text-sm font-bold text-suelo">Sin conexión: el estado de las máquinas puede no estar al día</p>}
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-panel pb-[env(safe-area-inset-bottom)]">
+      {sinGuardar && <p role="alert" className="fixed inset-x-0 top-0 z-50 bg-mal px-4 py-2 text-center text-sm font-bold text-suelo">No se puede guardar en este dispositivo: los cambios se perderán al cerrar</p>}
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-40 bg-suelo pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto flex max-w-lg">
-          {TABS.map(([href, label, d]) => {
-            const on = path.startsWith(href);
+          {TABS.map(([href, label, icono]) => {
+            const on = path === href;
             return (
               <li key={href} className="flex-1">
-                <Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${on ? "text-disco" : "text-suave"}`}>
-                  <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
-                  {label}
-                </Link>
+                <Link href={href} aria-label={label} aria-current={on ? "page" : undefined} className={`flex min-h-16 items-center justify-center transition-colors ${icono === "qr" ? "text-acento" : on ? "text-texto" : "text-suave"}`}><Icon n={icono} className="size-8" /></Link>
               </li>
             );
           })}

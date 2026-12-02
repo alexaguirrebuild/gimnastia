@@ -1,11 +1,11 @@
-import type { Gym, MachineBase } from "./types.ts";
+import type { Gym, Machine } from "./types.ts";
 
 const CELDA = 0.5;
 const MARGEN = 0.25;
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const;
 
 /** Ruta por el suelo desde la entrada hasta la máquina, esquivando el resto. Puntos [x, z]. */
-export function ruta(gym: Gym, machines: MachineBase[], destino: MachineBase): [number, number][] {
+export function ruta(gym: Gym, machines: Machine[], destino: Machine): [number, number][] {
   const cols = Math.round(gym.ancho / CELDA), filas = Math.round(gym.fondo / CELDA);
   const celda = (x: number, z: number) => Math.min(cols - 1, Math.max(0, Math.floor((x + gym.ancho / 2) / CELDA))) + cols * Math.min(filas - 1, Math.max(0, Math.floor((z + gym.fondo / 2) / CELDA)));
   const centro = (c: number): [number, number] => [((c % cols) + 0.5) * CELDA - gym.ancho / 2, (Math.floor(c / cols) + 0.5) * CELDA - gym.fondo / 2];

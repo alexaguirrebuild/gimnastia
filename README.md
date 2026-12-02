@@ -1,6 +1,12 @@
 # GymMate
 
-Plan Premium para un gimnasio: entrenamiento y nutrición con IA que solo usa **sus** máquinas, mapa 3D con ruta, ocupación en vivo y análisis de técnica con la cámara.
+Prototipo de app para gimnasios: panel del socio, funciones Premium con IA y recorrido 3D de la sala para la web del gimnasio.
+
+| Plan normal | Premium con IA |
+|---|---|
+| Reserva, Entrenamientos, Gimnasio 3D, Home Fitness, QR de acceso | Entreno guiado, Plan con IA, Nutrición IA, Técnica en vivo, Salud y reloj |
+
+En el plan normal, las funciones Premium salen en gris. Se activan en **Configuración** (sin pago en el prototipo).
 
 ## Arranque
 
@@ -9,23 +15,53 @@ Requiere Node 22 o superior.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # reglas de nutrición, planes, rutas y análisis de técnica
+npm test
 ```
 
-- **IA:** copia `.env.example` a `.env.local` y pon `ANTHROPIC_API_KEY`. Sin clave, o si la API falla, se usa un plan local y la demo sigue.
-- **Usuarios de demo:** Lucía (principiante) y Marcos (intermedio), ya con plan. Cambia de usuario en Perfil.
-- **Empezar de cero:** para el servidor y borra la carpeta `data/`.
+- **IA:** copia `.env.example` a `.env.local` y pon `ANTHROPIC_API_KEY`. Sin clave, o si la API falla, se usa un plan local.
+- **Usuarios de demo:** Lucía y Marcos, ya con plan. Se cambian en Configuración.
 
-### En el móvil
+## Publicar en Vercel
 
-La cámara solo funciona con HTTPS o en `localhost`:
+1. En [vercel.com/new](https://vercel.com/new), importa este repositorio. No hay que cambiar ningún ajuste.
+2. Opcional: en *Environment Variables*, añade `ANTHROPIC_API_KEY`. Pon antes un límite de gasto en la consola de Anthropic: la ruta es pública y su límite por IP es básico.
 
-- **Android por USB (lo más fiable):** en `chrome://inspect` activa *Port forwarding* `3000 → localhost:3000` y abre `http://localhost:3000` en el móvil.
-- **Wi-Fi:** `npm run dev:https` y abre `https://IP-DEL-ORDENADOR:3000`. La primera vez Next instala un certificado local y pide permiso; en el móvil hay que aceptar el aviso.
+Con HTTPS, la cámara funciona en el móvil sin nada más.
 
-Para que los QR sirvan en el móvil, abre `/admin` con la misma dirección que use el móvil, no con `localhost`.
+## Backend y datos
 
-### Sin internet
+- `POST /api/plan` recibe el perfil, llama a Claude, valida la respuesta y devuelve el plan. No guarda nada.
+- Perfiles, planes, series, reservas y datos de salud se guardan en el dispositivo (`localStorage`). Al cambiar de móvil o borrar el navegador, se pierden.
+- No hay cuentas ni pagos: Premium es un interruptor, no una barrera de seguridad.
+
+## Técnica: entrenar la referencia
+
+La cámara detecta el cuerpo con MediaPipe en el propio móvil. Hay dos capas:
+
+1. **Reglas generales** en vivo: profundidad, rodillas, tronco, rango, codo.
+2. **Referencia de entrenador:** la nota de 0 a 100 compara cada repetición con las grabadas.
+
+Para entrenarla: Configuración → *Entrenar la técnica de referencia* → graba al menos 5 repeticiones perfectas por ejercicio (mejor 30 o más, de varias personas). Solo se guardan ángulos, nunca vídeo. Exporta `referencias.json` y sustituye `src/data/referencias.json` para que llegue a todos los socios. **El archivo está vacío: falta grabar a entrenadores reales.**
+
+## Vídeos de los ejercicios
+
+Cada ejercicio tiene una animación 3D generada por código (`src/lib/figura.ts`). Si el gimnasio da un vídeo, ponlo en `public/videos/` y apúntalo en `VIDEOS_GIMNASIO` de `src/lib/seed.ts`.
+
+## Recorrido 3D en la web del gimnasio
+
+`/tour` es público y se incrusta con el código de Configuración:
+
+```html
+<iframe src="https://TU-DOMINIO/tour" title="Recorrido 3D del gimnasio" width="100%" height="640" style="border:0" loading="lazy"></iframe>
+```
+
+El plano sale de `src/lib/seed.ts` (zonas y máquinas).
+
+## Salud y Apple Watch
+
+Una web no puede leer Apple Salud. El prototipo importa los datos con un Atajo de iOS por el portapapeles. La sincronización automática necesita una app nativa (HealthKit / Health Connect).
+
+## Sin internet
 
 El modelo de pose (5,8 MB) se descarga de Google la primera vez. Para tenerlo en local:
 
@@ -33,31 +69,3 @@ El modelo de pose (5,8 MB) se descarga de Google la primera vez. Para tenerlo en
 mkdir -p public/models
 curl -o public/models/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
 ```
-
-Los vídeos son de YouTube y necesitan conexión. Los ejercicios sin vídeo muestran un placeholder.
-
-## Guion de demo (3 minutos)
-
-Antes: `npm run dev`, abre una vez la cámara para cargar el modelo, `/admin` en el portátil con **Liberar todas**, y la app en el móvil.
-
-1. **0:00 · Gancho.** Inicio: "Un chatbot no sabe qué máquinas hay en tu gimnasio. GymMate sí." Enseña el plano en vivo.
-2. **0:20 · Alta.** *Crear mi plan* → principiante, perder grasa, 3 días → *Generar mi plan*. Enseña que cada ejercicio lleva su máquina, y la pestaña Nutrición con el aviso.
-3. **1:00 · Hoy y mapa.** *Hoy* → primer ejercicio → *¿Dónde está?* → ruta desde la entrada → *Centrar en la máquina* → volver con ←.
-4. **1:30 · Ocupación.** En `/admin`, marca esa máquina como ocupada. En unos 3 segundos aparece el aviso en el móvil → *Cambiar a esta*.
-5. **2:00 · Técnica.** Enseña el vídeo → *Analizar mi técnica* → tres sentadillas: una corta ("¡Baja más!") y dos buenas → *Terminar* → resumen.
-6. **2:45 · Cierre.** *Simular hora punta* y mapa de calor: "El gimnasio también sabe qué máquina comprar."
-
-Plan B si falla la red: entra como Lucía, que ya tiene plan.
-
-## Cómo está hecho
-
-| Parte | Dónde |
-|---|---|
-| Catálogo del gimnasio (máquinas, ejercicios, usuarios) | `src/lib/seed.ts` |
-| Reglas de nutrición y alergias | `src/lib/nutrition.ts` |
-| Planes, validación de la IA y alternativas | `src/lib/plan.ts`, `src/lib/ai.ts` |
-| Ruta en el mapa | `src/lib/route.ts` |
-| Análisis de técnica y umbrales | `src/lib/pose.ts` |
-| SQLite | `src/lib/db.ts` (archivo en `data/`) |
-
-Es un prototipo sin autenticación: cualquiera que llegue al servidor ve los perfiles y puede usar `/admin`. No lo publiques así con datos reales.

@@ -1,6 +1,6 @@
 import { norm, nutricionLocal } from "./nutrition.ts";
 import { exerciseById, exercises } from "./seed.ts";
-import type { Articulacion, Exercise, Machine, Plan, PlanDia, User } from "./types.ts";
+import type { Articulacion, Exercise, Plan, PlanDia, UserProfile } from "./types.ts";
 
 const LESION: Record<Articulacion, RegExp> = {
   rodilla: /rodilla|menisco|ligamento cruzado|rotul/,
@@ -10,11 +10,11 @@ const LESION: Record<Articulacion, RegExp> = {
 };
 const NIVEL = { principiante: 1, intermedio: 2, avanzado: 3 } as const;
 
-export function permitido(e: Exercise, u: User) {
+export function permitido(e: Exercise, u: UserProfile) {
   const t = norm(u.lesiones);
   return e.nivel <= NIVEL[u.nivel] && !e.evitarSi.some((a) => LESION[a].test(t));
 }
-export const catalogoPara = (u: User) => exercises.filter((e) => permitido(e, u));
+export const catalogoPara = (u: UserProfile) => exercises.filter((e) => permitido(e, u));
 
 type Slot = string[]; // candidatos por orden de preferencia
 const A: Slot[] = [["sentadilla-barra", "sentadilla-goblet", "prensa"], ["press-banca", "press-pecho"], ["remo-polea"], ["peso-muerto-rumano", "curl-femoral"], ["curl-biceps"], ["plancha"]];
@@ -37,7 +37,7 @@ const ESQUEMA = {
 } as const;
 
 /** Plan sin IA: se usa si no hay clave, si la API falla o si su respuesta no supera la validación. */
-export function diasLocales(u: User): PlanDia[] {
+export function diasLocales(u: UserProfile): PlanDia[] {
   const tipos = u.dias <= 3 ? TIPOS.slice(0, u.dias) : [...TIPOS.slice(3), ...TIPOS.slice(1, 3)].slice(0, u.dias);
   const max = Math.min(6, Math.max(3, Math.floor(u.minutos / 9)));
   const cardio = u.objetivo === "perder grasa" || u.objetivo === "salud general";
@@ -63,7 +63,7 @@ const conMaquina = (exerciseId: string, x: { series: number; reps: string; desca
 const acotar = (n: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, n)));
 
 /** Lo que devuelve la IA: solo ejercicios del catálogo permitidos para esta persona; la máquina la pone el catálogo. */
-export function validarDias(dias: { nombre: string; foco: string; ejercicios: { exerciseId: string; series: number; reps: string; descansoSeg: number }[] }[], u: User): PlanDia[] {
+export function validarDias(dias: { nombre: string; foco: string; ejercicios: { exerciseId: string; series: number; reps: string; descansoSeg: number }[] }[], u: UserProfile): PlanDia[] {
   if (dias.length !== u.dias) throw new Error(`La IA devolvió ${dias.length} días y se pedían ${u.dias}`);
   const ids = new Set(catalogoPara(u).map((e) => e.id));
   return dias.map((d) => {
@@ -75,23 +75,4 @@ export function validarDias(dias: { nombre: string; foco: string; ejercicios: { 
   });
 }
 
-export const planLocal = (u: User): Plan => ({ dias: diasLocales(u), nutricion: nutricionLocal(u), origen: "local", creado: Date.now() });
-
-/** Máquina libre para un ejercicio; null = no necesita máquina; undefined = todas ocupadas. */
-function maquinaLibre(e: Exercise, machines: Map<string, Machine>, userId: string) {
-  if (!e.machineId) return null;
-  return [...machines.values()].find((m) => m.ejercicios.includes(e.id) && (m.estado === "libre" || m.ocupadaPor === userId))?.id;
-}
-
-export function alternativa(exerciseId: string, machines: Map<string, Machine>, u: User, enElPlan: string[]) {
-  const actual = exerciseById.get(exerciseId)!;
-  const otra = maquinaLibre(actual, machines, u.id);
-  if (otra !== undefined) return { exerciseId, machineId: otra };
-  const puntos = (e: Exercise) =>
-    (e.musculos[0] === actual.musculos[0] ? 10 : 0) + 2 * e.musculos.filter((m) => actual.musculos.includes(m)).length
-    + (actual.analisis && e.analisis === actual.analisis ? 3 : 0) + (e.machineId ? 4 : 0); // antes otra máquina libre que cambiar a peso corporal
-  const mejor = exercises
-    .filter((e) => e.id !== exerciseId && !enElPlan.includes(e.id) && permitido(e, u) && e.musculos.some((m) => actual.musculos.includes(m)) && maquinaLibre(e, machines, u.id) !== undefined)
-    .sort((a, b) => puntos(b) - puntos(a))[0];
-  return mejor ? { exerciseId: mejor.id, machineId: maquinaLibre(mejor, machines, u.id) ?? null } : null;
-}
+export const planLocal = (u: UserProfile): Plan => ({ dias: diasLocales(u), nutricion: nutricionLocal(u), origen: "local", creado: Date.now() });

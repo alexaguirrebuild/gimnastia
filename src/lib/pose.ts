@@ -4,6 +4,9 @@ import type { Analisis } from "./types.ts";
 export interface Punto { x: number; y: number; z: number; visibility?: number }
 export type ErrorTecnica = "profundidad" | "rodillas" | "tronco" | "rango" | "extension" | "codo";
 
+/** Ángulos de un fotograma: [rodilla, cadera, tronco] en sentadilla y [codo, hombro, tronco] en curl. */
+export type Muestra = [number, number, number];
+
 export const MENSAJE: Record<ErrorTecnica, string> = {
   profundidad: "¡Baja más!",
   rodillas: "Rodillas hacia fuera",
@@ -13,7 +16,7 @@ export const MENSAJE: Record<ErrorTecnica, string> = {
   codo: "Codo quieto, pegado al cuerpo",
 };
 
-export interface Lectura { visible: boolean; mensaje: string; tono: "ok" | "mal" | "neutro"; total: number; validas: number; errores: Partial<Record<ErrorTecnica, number>> }
+export interface Lectura { visible: boolean; mensaje: string; tono: "ok" | "mal" | "neutro"; total: number; validas: number; errores: Partial<Record<ErrorTecnica, number>>; rep: Muestra[] | null }
 
 // Umbrales calibrables según cámara y gimnasio.
 export const U = {
@@ -42,17 +45,19 @@ export function crearAnalizador(tipo: Analisis) {
   let resultado: { mensaje: string; tono: "ok" | "mal" } | null = null;
   let maxPrevio = 180, lado: 0 | 1 = 0, profunda = false;
   let sinEstirar = false;
+  let muestras: Muestra[] = [], completa: Muestra[] | null = null;
   let cuenta: Partial<Record<keyof typeof U.proporcion, { n: number; mal: number }>> = {};
 
   const marcar = (e: keyof typeof U.proporcion, si: boolean) => { const c = (cuenta[e] ??= { n: 0, mal: 0 }); c.n++; if (si) c.mal++; return si; };
   const persiste = (e: keyof typeof U.proporcion) => { const c = cuenta[e]; return !!c && c.n >= U.minFrames && c.mal / c.n >= U.proporcion[e]; };
-  const lectura = (mensaje: string, tono: Lectura["tono"], visible = true): Lectura => ({ visible, mensaje, tono, total, validas, errores: { ...errores } });
+  const lectura = (mensaje: string, tono: Lectura["tono"], visible = true): Lectura => ({ visible, mensaje, tono, total, validas, errores: { ...errores }, rep: completa });
 
-  function empezar(t: number, ang: number) { enRep = true; inicio = t; min = ang; profunda = false; cuenta = {}; }
+  function empezar(t: number, ang: number) { enRep = true; inicio = t; min = ang; profunda = false; cuenta = {}; muestras = []; }
   function terminar(t: number, fallos: ErrorTecnica[]) {
     enRep = false;
     if (t - inicio < U.minRepMs) return;
     total++;
+    if (!fallos.length) completa = muestras; // solo las repeticiones sin fallos pueden ser referencia o recibir nota
     if (fallos.length) for (const f of fallos) errores[f] = (errores[f] ?? 0) + 1;
     else validas++;
     resultado = fallos.length ? { mensaje: MENSAJE[fallos[0]], tono: "mal" } : { mensaje: "Buena rep ✅", tono: "ok" };
@@ -73,6 +78,7 @@ export function crearAnalizador(tipo: Analisis) {
     const desnivel = piernas.reduce((s, [h, r]) => s + (p[r].y - p[h].y), 0) / piernas.length; // >0: cadera por encima de la rodilla
     profunda ||= desnivel <= c.margenProfundidad;
     const tronco = entre(resta(medio(p[11], p[12]), medio(p[23], p[24])), { x: 0, y: -1, z: 0 });
+    muestras.push([ang, piernas.reduce((s, [h, r]) => s + angulo(p[h - 12], p[h], p[r]), 0) / piernas.length, tronco]);
     const malTronco = marcar("tronco", tronco > c.tronco);
     const cadera = resta(p[23], p[24]);
     const deFrente = piernas.length === 2 && Math.abs(cadera.x) > 0.6 * largo(cadera); // de lado no se puede juzgar
@@ -106,6 +112,7 @@ export function crearAnalizador(tipo: Analisis) {
     if (!enRep) { maxPrevio = Math.max(maxPrevio, ang); return reposo(t, "Sube sin mover el codo"); }
 
     min = Math.min(min, ang);
+    muestras.push([ang, desvio, entre(resta(p[h], p[cad]), { x: 0, y: -1, z: 0 })]);
     const malCodo = marcar("codo", desvio > c.codo);
     if (ang > c.baja) {
       if (min > c.intento) enRep = false;
@@ -118,7 +125,8 @@ export function crearAnalizador(tipo: Analisis) {
     return lectura(ang > min + 15 ? MENSAJE.rango : "Sigue subiendo", ang > min + 15 ? "mal" : "neutro");
   }
 
-  return { procesar: tipo === "sentadilla" ? sentadilla : curl };
+  const analizar = tipo === "sentadilla" ? sentadilla : curl;
+  return { procesar: (p: Punto[], t: number) => { completa = null; return analizar(p, t); } };
 }
 
 export const errorPrincipal = (e: Lectura["errores"]) =>

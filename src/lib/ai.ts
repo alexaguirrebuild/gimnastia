@@ -4,7 +4,7 @@ import { z } from "zod";
 import { DEFICIT_MAX, menuValido, motivosBloqueo, nutricionLocal, objetivosNutricion } from "./nutrition";
 import { catalogoPara, diasLocales, validarDias } from "./plan";
 import { gym, machineById } from "./seed";
-import type { Nutricion, Plan, PlanDia, User } from "./types";
+import type { Nutricion, Plan, PlanDia, UserProfile } from "./types";
 
 const SISTEMA_ENTRENO = `Eres el entrenador del gimnasio "${gym.nombre}". Diseñas planes semanales en español.
 Reglas:
@@ -43,9 +43,9 @@ async function pedir<T extends z.ZodType>(client: Anthropic, system: string, dat
 }
 
 /** A la API solo va lo necesario para el plan: ni nombre ni condiciones médicas. */
-const perfilEntreno = (u: User) => ({ edad: u.edad, sexo: u.sexo, altura: u.altura, peso: u.peso, nivel: u.nivel, objetivo: u.objetivo, dias: u.dias, minutos: u.minutos, lesiones: u.lesiones });
+const perfilEntreno = (u: UserProfile) => ({ edad: u.edad, sexo: u.sexo, altura: u.altura, peso: u.peso, nivel: u.nivel, objetivo: u.objetivo, dias: u.dias, minutos: u.minutos, lesiones: u.lesiones });
 
-async function entrenoIA(client: Anthropic, u: User): Promise<PlanDia[]> {
+async function entrenoIA(client: Anthropic, u: UserProfile): Promise<PlanDia[]> {
   const catalogo = catalogoPara(u);
   const ids = catalogo.map((e) => e.id) as [string, ...string[]];
   const schema = z.object({
@@ -61,14 +61,14 @@ async function entrenoIA(client: Anthropic, u: User): Promise<PlanDia[]> {
   return validarDias(r.dias, u);
 }
 
-async function nutricionIA(client: Anthropic, u: User): Promise<Nutricion> {
+async function nutricionIA(client: Anthropic, u: UserProfile): Promise<Nutricion> {
   const obj = objetivosNutricion(u);
   const r = await pedir(client, SISTEMA_NUTRICION, { objetivo: u.objetivo, ...obj, dieta: u.dieta, preferencias: u.preferencias, alergias: [...u.alergias, u.otrasAlergias].filter(Boolean) }, DietSchema);
   if (!menuValido(u, r.menu, obj.kcal)) throw new Error("El menú de la IA no pasa la validación");
   return { bloqueado: false, ...obj, ...r };
 }
 
-export async function generarPlan(u: User): Promise<Plan> {
+export async function generarPlan(u: UserProfile): Promise<Plan> {
   const creado = Date.now();
   const bloqueado = motivosBloqueo(u).length > 0;
   if (!process.env.ANTHROPIC_API_KEY) return { dias: diasLocales(u), nutricion: nutricionLocal(u), origen: "local", creado };

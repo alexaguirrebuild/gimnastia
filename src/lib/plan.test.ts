@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { incompatible, menuValido, motivosBloqueo, nutricionLocal, objetivosNutricion } from "./nutrition.ts";
-import { alternativa, catalogoPara, planLocal, validarDias } from "./plan.ts";
+import { catalogoPara, planLocal, validarDias } from "./plan.ts";
 import { demoUsers, exerciseById, gym, machineById, machines } from "./seed.ts";
 import { ALERGENOS } from "./profile.ts";
-import type { Machine, User } from "./types.ts";
+import type { User } from "./types.ts";
 
 const [lucia, marcos] = demoUsers;
-const vivas = (ocupadas: string[], por: string | null = null) =>
-  new Map(machines.map((m): [string, Machine] => [m.id, { ...m, estado: ocupadas.includes(m.id) ? "ocupada" : "libre", ocupadaDesde: null, ocupadaPor: ocupadas.includes(m.id) ? por : null, usos: 0 }]));
 
 test("el catálogo es coherente y las máquinas caben en su zona", () => {
   for (const e of exerciseById.values()) if (e.machineId) assert.ok(machineById.has(e.machineId), e.id);
@@ -64,13 +62,4 @@ test("alergias y dieta", () => {
   const local = nutricionLocal(marcos);
   assert.ok(!local.bloqueado && menuValido(marcos, local.menu, local.kcal));
   assert.ok(!local.bloqueado && !menuValido(marcos, local.menu.slice(0, 2), local.kcal));
-});
-
-test("alternativa: otra unidad, mismo músculo, y la tuya no cuenta como ocupada", () => {
-  assert.deepEqual(alternativa("cinta-inclinada", vivas(["cinta-1"]), lucia, []), { exerciseId: "cinta-inclinada", machineId: "cinta-2" });
-  const alt = alternativa("sentadilla-goblet", vivas(["mancuernas"]), lucia, ["sentadilla-goblet"])!;
-  assert.deepEqual(alt, { exerciseId: "sentadilla-smith", machineId: "smith" });
-  assert.deepEqual(alternativa("prensa", vivas(["prensa"], lucia.id), lucia, []), { exerciseId: "prensa", machineId: "prensa" });
-  const todo = alternativa("prensa", vivas(machines.map((m) => m.id)), lucia, []);
-  assert.equal(todo?.machineId, null);
 });

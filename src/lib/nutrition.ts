@@ -1,4 +1,4 @@
-import type { Comida, Nutricion, User } from "./types.ts";
+import type { Comida, Nutricion, UserProfile } from "./types.ts";
 
 export const norm = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
@@ -10,10 +10,10 @@ const RE_EMBARAZO = /embaraz|gestante|gestacion|lactancia/;
 const RE_MEDICO = /diabet|insulin|renal|rinon|cardia|cardio(pat|vasc)|corazon|hipertens|tiroid|cancer|oncolog|crohn|higado|hepat|epilep|anemia|bariatric/;
 const VACIO = /^(no|ningun[oa]?|nada|n\/a|-|sin .*)?\.?$/;
 
-const imc = (u: User) => u.peso / (u.altura / 100) ** 2;
+const imc = (u: UserProfile) => u.peso / (u.altura / 100) ** 2;
 
 /** Si devuelve algún motivo, no se genera ningún número: se deriva a un profesional. */
-export function motivosBloqueo(u: User): string[] {
+export function motivosBloqueo(u: UserProfile): string[] {
   const texto = norm([u.lesiones, u.preferencias, u.otrasAlergias, u.condicionMedica].join(" | "));
   const m: string[] = [];
   if (u.edad < 18) m.push("Eres menor de 18 años.");
@@ -25,7 +25,7 @@ export function motivosBloqueo(u: User): string[] {
 }
 
 /** Los números salen de aquí, nunca del modelo. */
-export function objetivosNutricion(u: User) {
+export function objetivosNutricion(u: UserProfile) {
   const bmr = 10 * u.peso + 6.25 * u.altura - 5 * u.edad + { hombre: 5, mujer: -161, otro: -78 }[u.sexo];
   const mantenimiento = Math.round(bmr * (1.35 + 0.05 * u.dias));
   const factor = u.objetivo === "perder grasa" ? (imc(u) < 20 ? 1 : 0.85) : u.objetivo === "ganar músculo" ? 1.08 : 1;
@@ -50,7 +50,7 @@ const PALABRAS: Record<string, RegExp> = {
 const RE_CARNE = /pollo|pavo|ternera|cerdo|jamon|lomo|cordero|conejo|bacon|chorizo|carne|salchicha|gelatina/;
 
 /** true si el texto contiene algo incompatible con las alergias o la dieta. */
-export function incompatible(u: User, texto: string): boolean {
+export function incompatible(u: UserProfile, texto: string): boolean {
   const t = norm(texto);
   const choca = (a: string) => PALABRAS[a].test(a === "gluten" ? t.replace(/[^,|]*sin gluten[^,|]*/g, "") : t);
   if (u.alergias.some(choca)) return true;
@@ -62,7 +62,7 @@ export function incompatible(u: User, texto: string): boolean {
 }
 
 /** Menú de la IA: suficientes comidas (nada de ayunos), kcal dentro del objetivo y sin alérgenos. */
-export function menuValido(u: User, menu: Comida[], kcal: number): boolean {
+export function menuValido(u: UserProfile, menu: Comida[], kcal: number): boolean {
   const total = menu.reduce((s, c) => s + c.kcal, 0);
   return menu.length >= 3 && menu.length <= 6 && menu.every((c) => c.kcal >= 100 && !incompatible(u, `${c.plato} | ${c.ingredientes.join(" | ")}`))
     && Math.abs(total - kcal) <= kcal * 0.12;
@@ -96,7 +96,7 @@ const MENUS: [comida: string, parte: number, opciones: Opcion[]][] = [
   ]],
 ];
 
-export function nutricionLocal(u: User): Nutricion {
+export function nutricionLocal(u: UserProfile): Nutricion {
   const motivos = motivosBloqueo(u);
   if (motivos.length) return { bloqueado: true, motivos };
   const obj = objetivosNutricion(u);

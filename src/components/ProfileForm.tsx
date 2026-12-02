@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ALERGENOS, ProfileSchema } from "@/lib/profile";
-import type { Plan, User, UserProfile } from "@/lib/types";
-import { api, useApp } from "./AppProvider";
+import { planLocal } from "@/lib/plan";
+import type { User, UserProfile } from "@/lib/types";
+import { generarPlan, useApp } from "./AppProvider";
 import { Aviso } from "./ui";
 
 const VACIO: UserProfile = {
@@ -25,7 +26,7 @@ function Opciones<T extends string | number>({ label, value, options, onChange }
 const PASOS = ["Sobre ti", "Tu objetivo", "Salud y comida"];
 
 export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCancel: () => void }) {
-  const { reloadUsers, setUserId, setPlan } = useApp();
+  const { d, actualizar } = useApp()!;
   const router = useRouter();
   const [f, setF] = useState<UserProfile>(inicial ?? VACIO);
   const [paso, setPaso] = useState(0);
@@ -52,12 +53,13 @@ export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCan
     setError("");
     setEstado("generando");
     try {
-      const u = await api<User>("/api/users", { ...f, id: inicial?.id });
-      const plan = await api<Plan>("/api/plan", { userId: u.id });
-      await reloadUsers();
-      setUserId(u.id);
-      setPlan(u.id, plan);
-      router.push("/plan");
+      const u: User = { ...ok.data, id: inicial?.id ?? crypto.randomUUID() };
+      const plan = d.premium ? await generarPlan(ok.data) : planLocal(u);
+      actualizar((x) => ({
+        userId: u.id, users: [...x.users.filter((y) => y.id !== u.id), u],
+        planes: { ...x.planes, [u.id]: plan }, sesiones: { ...x.sesiones, [u.id]: { dia: 0, idx: 0 } },
+      }));
+      if (d.premium) router.push("/plan"); else onCancel();
     } catch (err) {
       setError((err as Error).message);
       setEstado("edit");
@@ -66,7 +68,7 @@ export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCan
 
   if (estado === "generando") return (
     <div role="status" className="card entra space-y-4 py-10 text-center">
-      <div className="mx-auto size-12 animate-spin rounded-full border-4 border-linea border-t-disco" />
+      <div className="mx-auto size-12 animate-spin rounded-full border-4 border-linea border-t-acento" />
       <p className="text-xl font-bold">Creando tu plan</p>
       <p className="text-suave">Elegimos entre las máquinas de este gimnasio. Puede tardar hasta un minuto.</p>
     </div>
@@ -77,7 +79,7 @@ export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCan
       <div>
         <p className="text-sm text-suave">Paso {paso + 1} de {PASOS.length}</p>
         <h2 className="text-xl font-bold">{PASOS[paso]}</h2>
-        <div className="mt-2 h-1.5 rounded-full bg-panel-2"><div className="h-full origin-left rounded-full bg-disco transition-transform duration-300 ease-salida" style={{ transform: `scaleX(${(paso + 1) / PASOS.length})` }} /></div>
+        <div className="mt-2 h-1.5 rounded-full bg-panel-2"><div className="h-full origin-left rounded-full bg-acento transition-transform duration-300 ease-salida" style={{ transform: `scaleX(${(paso + 1) / PASOS.length})` }} /></div>
       </div>
       <div key={paso} className="entra space-y-5">
         {paso === 0 && <>
@@ -110,7 +112,7 @@ export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCan
           {txt("condicionMedica", "Condiciones médicas o medicación", "Déjalo vacío si no tienes")}
           {([["embarazo", "Estoy embarazada o en lactancia"], ["relacionComida", "La comida o mi peso me generan angustia, atracones o restricciones"]] as const).map(([k, l]) => (
             <label key={k} className="flex min-h-12 items-center gap-3 text-sm">
-              <input type="checkbox" className="size-6 shrink-0 accent-disco" checked={f[k]} onChange={(e) => set(k, e.target.checked)} />{l}
+              <input type="checkbox" className="size-6 shrink-0 accent-acento" checked={f[k]} onChange={(e) => set(k, e.target.checked)} />{l}
             </label>
           ))}
           <Aviso>Estos datos sirven para no darte cifras que no te convienen. El plan es orientativo y no sustituye a un profesional sanitario.</Aviso>
@@ -119,7 +121,7 @@ export function ProfileForm({ inicial, onCancel }: { inicial: User | null; onCan
       {error && <Aviso tono="error">{error}</Aviso>}
       <div className="flex gap-3">
         <button type="button" className="btn-2" onClick={() => (paso ? setPaso(paso - 1) : onCancel())}>{paso ? "Atrás" : "Cancelar"}</button>
-        <button className="btn-1 flex-1">{paso < PASOS.length - 1 ? "Continuar" : "Generar mi plan"}</button>
+        <button className="btn-1 flex-1">{paso < PASOS.length - 1 ? "Continuar" : (d.premium ? "Generar mi plan" : "Guardar perfil")}</button>
       </div>
     </form>
   );

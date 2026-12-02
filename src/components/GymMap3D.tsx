@@ -4,10 +4,12 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ruta } from "@/lib/route";
-import { gym, machines as catalogo } from "@/lib/seed";
+import { gym, machines } from "@/lib/seed";
 import type { Machine } from "@/lib/types";
+import type { Vista } from "./MapView";
+import { Piezas } from "./Maquina3D";
 
-const LIBRE = "#35c46b", OCUPADA = "#ff5a4f", DISCO = "#ffc933";
+const ACENTO = "#ff5a1f";
 
 // Texto en textura de canvas: no descarga fuentes, así que funciona sin red.
 const texturas = new Map<string, { map: THREE.CanvasTexture; ratio: number }>();
@@ -40,49 +42,55 @@ function Etiqueta({ texto, y, color, fondo, alto, x = 0, z = 0, cerca }: { texto
   return <sprite ref={ref} position={[x, y, z]} scale={[alto * ratio, alto, 1]} renderOrder={2}><spriteMaterial map={map} depthTest={false} transparent /></sprite>;
 }
 
-function Maquina({ m, objetivo, userId, onSelect }: { m: Machine; objetivo: boolean; userId?: string; onSelect: (id: string) => void }) {
-  const mat = useRef<THREE.MeshStandardMaterial>(null);
+function Maquina({ m, objetivo, onSelect }: { m: Machine; objetivo: boolean; onSelect: (id: string) => void }) {
   const aro = useRef<THREE.Mesh>(null);
-  const color = m.estado === "ocupada" && m.ocupadaPor !== userId ? OCUPADA : LIBRE;
+  const color = gym.zonas.find((z) => z.id === m.zona)!.color;
   const r = Math.max(m.ancho, m.fondo) * 0.75;
-  useFrame(({ clock }) => {
-    if (!objetivo) return;
-    const p = (Math.sin(clock.elapsedTime * 4) + 1) / 2;
-    if (mat.current) mat.current.emissiveIntensity = 0.25 + p * 0.75;
-    aro.current?.scale.setScalar(1 + p * 0.2);
-  });
+  useFrame(({ clock }) => { aro.current?.scale.setScalar(1.1 + Math.sin(clock.elapsedTime * 4) * 0.1); });
   return (
     <group position={[m.x, 0, m.z]}>
-      <mesh position={[0, m.alto / 2, 0]} rotation={[0, m.rotacion, 0]} onClick={(e) => { if (e.delta < 6) { e.stopPropagation(); onSelect(m.id); } }}>
-        {m.forma === "caja" ? <boxGeometry args={[m.ancho, m.alto, m.fondo]} /> : <cylinderGeometry args={[m.ancho / 2, m.ancho / 2, m.alto, 20]} />}
-        <meshStandardMaterial key={objetivo ? "o" : "n"} ref={mat} color={color} emissive={objetivo ? color : "#000000"} emissiveIntensity={objetivo ? 0.5 : 0} roughness={0.6} />
-      </mesh>
-      {objetivo && <mesh ref={aro} position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r, r + 0.18, 40]} /><meshBasicMaterial color={DISCO} /></mesh>}
-      <Etiqueta texto={m.nombre} cerca={!objetivo} y={m.alto + (objetivo ? 0.8 : 0.45)} color={objetivo ? "#17181c" : "#f3f1ea"} fondo={objetivo ? DISCO : "rgba(23,24,28,0.82)"} alto={objetivo ? 0.75 : 0.45} />
+      <group rotation={[0, m.rotacion, 0]}>
+        <Piezas m={m} color={color} brillo={objetivo} />
+        {/* zona de toque más grande que la máquina */}
+        <mesh position={[0, m.alto / 2, 0]} onClick={(e) => { if (e.delta < 6) { e.stopPropagation(); onSelect(m.id); } }}><boxGeometry args={[m.ancho + 0.3, m.alto, m.fondo + 0.3]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+      </group>
+      {objetivo && <mesh ref={aro} position={[0, 0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[r, r + 0.18, 40]} /><meshBasicMaterial color={ACENTO} /></mesh>}
+      <Etiqueta texto={m.nombre} cerca={!objetivo} y={m.alto + (objetivo ? 0.6 : 0.4)} color={objetivo ? "#000000" : "#f3f1ea"} fondo={objetivo ? ACENTO : "rgba(0,0,0,0.78)"} alto={objetivo ? 0.45 : 0.28} />
     </group>
   );
+}
+
+function Sala() {
+  const { ancho: w, fondo: d } = gym, h = 3;
+  const muro = (x: number, z: number, a: number, f: number) => <mesh key={`${x},${z}`} position={[x, h / 2, z]}><boxGeometry args={[a, h, f]} /><meshStandardMaterial color="#8b8680" transparent opacity={0.28} depthWrite={false} side={THREE.DoubleSide} /></mesh>;
+  return <>{muro(0, -d / 2, w, 0.1)}{muro(-w / 2, 0, 0.1, d)}{muro(w / 2, 0, 0.1, d)}{muro(-w / 4 - 0.75, d / 2, w / 2 - 1.5, 0.1)}{muro(w / 4 + 0.75, d / 2, w / 2 - 1.5, 0.1)}</>;
 }
 
 function Ruta({ puntos }: { puntos: [number, number, number][] }) {
   const ref = useRef<{ material: { dashOffset: number } } | null>(null);
   useFrame((_, dt) => { if (ref.current) ref.current.material.dashOffset -= dt * 1.2; });
-  return <Line ref={ref as never} points={puntos} color={DISCO} lineWidth={6} dashed dashSize={0.5} gapSize={0.25} />;
+  return <Line ref={ref as never} points={puntos} color={ACENTO} lineWidth={6} dashed dashSize={0.5} gapSize={0.25} />;
 }
 
 /** Lleva la cámara a la máquina (o a la vista general) y suelta el control en cuanto llega o el usuario toca. */
-function Camara({ objetivo, orden }: { objetivo: Machine | null; orden: number }) {
+function Camara({ objetivo, vista, orden }: { objetivo: Machine | null; vista: Vista; orden: number }) {
   const { camera, size } = useThree();
   const controls = useThree((s) => s.controls) as unknown as { target: THREE.Vector3; update: () => void; addEventListener: (t: string, f: () => void) => void; removeEventListener: (t: string, f: () => void) => void } | null;
   const destino = useRef<{ pos: THREE.Vector3; mira: THREE.Vector3 } | null>(null);
   const vertical = size.width < size.height;
-  const x = objetivo?.x, z = objetivo?.z;
+  const x = vista === "maquina" ? objetivo?.x : undefined, z = objetivo?.z;
   useEffect(() => {
     const f = vertical ? 1.75 : 1;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = vista === "dentro" ? 72 : 42; // por dentro, gran angular
+    cam.updateProjectionMatrix();
     const d = Math.max(22, 25 / (0.75 * (size.width / size.height))); // que quepa la sala a lo ancho
-    destino.current = x !== undefined && z !== undefined
-      ? { pos: new THREE.Vector3(x, 8 * f, z + 8 * f), mira: new THREE.Vector3(x, 0.5, z) }
+    destino.current = vista === "dentro"
+      ? { pos: new THREE.Vector3(gym.entrada.x, 1.7, gym.entrada.z - 2), mira: new THREE.Vector3(gym.entrada.x, 1.62, gym.entrada.z - 2.6) }
+      : x !== undefined && z !== undefined
+      ? { pos: new THREE.Vector3(x, 4.2 * f, z + 5 * f), mira: new THREE.Vector3(x, 0.5, z) }
       : { pos: new THREE.Vector3(0, d * 0.9, d * 0.44), mira: new THREE.Vector3(0, 0, 0.5) };
-  }, [x, z, orden, vertical, size.width, size.height]);
+  }, [camera, x, z, vista, orden, vertical, size.width, size.height]);
   useEffect(() => {
     const soltar = () => { destino.current = null; };
     controls?.addEventListener("start", soltar);
@@ -100,19 +108,20 @@ function Camara({ objetivo, orden }: { objetivo: Machine | null; orden: number }
   return null;
 }
 
-export default function GymMap3D({ machines, objetivo, vistaGeneral, orden, userId, onSelect }: { machines: Machine[]; objetivo: Machine | null; vistaGeneral: boolean; orden: number; userId?: string; onSelect: (id: string) => void }) {
+export default function GymMap3D({ objetivo, vista, orden, conRuta, onSelect }: { objetivo: Machine | null; vista: Vista; orden: number; conRuta: boolean; onSelect: (id: string) => void }) {
   const id = objetivo?.id;
   const puntos = useMemo(() => {
-    const m = catalogo.find((c) => c.id === id);
-    return m ? ruta(gym, catalogo, m).map(([x, z]): [number, number, number] => [x, 0.08, z]) : null;
-  }, [id]);
+    const m = conRuta && machines.find((c) => c.id === id);
+    return m ? ruta(gym, machines, m).map(([x, z]): [number, number, number] => [x, 0.08, z]) : null;
+  }, [id, conRuta]);
   const { entrada } = gym;
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [0, 30, 25], fov: 42 }} style={{ touchAction: "none" }}>
-      <color attach="background" args={["#17181c"]} />
-      <ambientLight intensity={1.1} />
+      <color attach="background" args={["#0b0b0d"]} />
+      <Sala />
+      <ambientLight intensity={1.7} />
       <directionalLight position={[8, 16, 10]} intensity={1.6} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[gym.ancho, gym.fondo]} /><meshStandardMaterial color="#33363f" /></mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[gym.ancho, gym.fondo]} /><meshStandardMaterial color="#4a4d57" /></mesh>
       {gym.zonas.map((z) => {
         const t = textura(z.nombre.toUpperCase(), "#ffffff");
         return (
@@ -122,12 +131,12 @@ export default function GymMap3D({ machines, objetivo, vistaGeneral, orden, user
           </group>
         );
       })}
-      {machines.map((m) => <Maquina key={m.id} m={m} objetivo={m.id === id} userId={userId} onSelect={onSelect} />)}
-      <mesh position={[entrada.x, 0.5, entrada.z]}><coneGeometry args={[0.35, 1, 20]} /><meshStandardMaterial color="#5aa9ff" emissive="#5aa9ff" emissiveIntensity={0.5} /></mesh>
-      <Etiqueta texto="Estás aquí" x={entrada.x} z={entrada.z} y={1.6} color="#17181c" fondo="#8cc4ff" alto={0.75} />
+      {machines.map((m) => <Maquina key={m.id} m={m} objetivo={m.id === id} onSelect={onSelect} />)}
+      {vista !== "dentro" && <><mesh position={[entrada.x, 0.5, entrada.z]}><coneGeometry args={[0.35, 1, 20]} /><meshStandardMaterial color="#5aa9ff" emissive="#5aa9ff" emissiveIntensity={0.5} /></mesh>
+      <Etiqueta texto="Entrada" x={entrada.x} z={entrada.z} y={1.6} color="#000000" fondo="#8cc4ff" alto={0.75} /></>}
       {puntos && <Ruta key={id} puntos={puntos} />}
-      <OrbitControls makeDefault enableDamping maxPolarAngle={Math.PI / 2.2} minDistance={4} maxDistance={90} />
-      <Camara objetivo={vistaGeneral ? null : objetivo} orden={orden} />
+      <OrbitControls makeDefault enableDamping maxPolarAngle={vista === "dentro" ? Math.PI / 1.8 : Math.PI / 2.2} minDistance={vista === "dentro" ? 0.6 : 1.5} maxDistance={90} />
+      <Camara objetivo={objetivo} vista={vista} orden={orden} />
     </Canvas>
   );
 }

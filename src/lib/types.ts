@@ -2,21 +2,18 @@ export type ZonaId = "cardio" | "peso-libre" | "maquinas" | "funcional";
 export type Musculo =
   | "cuádriceps" | "isquios" | "glúteos" | "pecho" | "espalda" | "hombro"
   | "bíceps" | "tríceps" | "core" | "cardio";
-export type Estado = "libre" | "ocupada";
 export type Analisis = "sentadilla" | "curl";
 export type Articulacion = "rodilla" | "hombro" | "lumbar" | "muñeca";
 
 export interface Zona { id: ZonaId; nombre: string; color: string; x: number; z: number; ancho: number; fondo: number }
 export interface Gym { id: string; nombre: string; ancho: number; fondo: number; entrada: { x: number; z: number }; zonas: Zona[] }
 
-export interface MachineBase {
+export interface Machine {
   id: string; nombre: string; tipo: string; zona: ZonaId;
   x: number; z: number; rotacion: number;
   ancho: number; fondo: number; alto: number; forma: "caja" | "cilindro";
   musculos: Musculo[]; ejercicios: string[];
 }
-export interface MachineState { id: string; estado: Estado; ocupadaDesde: number | null; ocupadaPor: string | null; usos: number }
-export type Machine = MachineBase & MachineState;
 
 export interface Exercise {
   id: string; nombre: string; musculos: Musculo[]; machineId: string | null;

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-suelo: #17181c;
-  --color-panel: #212329;
-  --color-panel-2: #2c2f37;
-  --color-linea: #3a3e48;
+  --color-suelo: #000000;
+  --color-panel: #161619;
+  --color-panel-2: #232328;
+  --color-linea: #3a3a42;
   --color-texto: #f3f1ea;
   --color-suave: #a9adb8;
-  --color-disco: #ffc933;
-  --color-libre: #35c46b;
-  --color-ocupada: #ff5a4f;
+  --color-acento: #ff5a1f;
+  --color-bien: #35c46b;
+  --color-mal: #ff5a4f;
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -21,15 +21,15 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2 { letter-spacing: -0.025em; text-wrap: balance; }
-:focus-visible { outline: 3px solid var(--color-disco); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--color-acento); outline-offset: 2px; }
 
 @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-center font-bold transition-transform duration-150 ease-salida active:scale-[0.97] disabled:opacity-50; }
-@utility btn-1 { @apply btn bg-disco text-suelo; }
+@utility btn-1 { @apply btn bg-acento text-suelo; }
 @utility btn-2 { @apply btn border border-linea bg-panel-2; }
 @utility card { @apply rounded-2xl bg-panel p-4; }
 @utility campo { @apply min-h-12 w-full rounded-xl border border-linea bg-panel-2 px-3 py-2 text-base; }
 @utility chip { @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-linea px-4 text-sm font-semibold transition-colors; }
-@utility chip-on { @apply chip border-disco bg-disco text-suelo; }
+@utility chip-on { @apply chip border-acento bg-acento text-suelo; }
 @utility entra { animation: entra 220ms var(--ease-salida) both; }
 
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } }

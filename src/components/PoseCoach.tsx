@@ -1,16 +1,18 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PoseLandmarker } from "@mediapipe/tasks-vision";
-import { crearAnalizador, errorPrincipal, MENSAJE, type Lectura, type Punto } from "@/lib/pose";
+import { crearAnalizador, errorPrincipal, MENSAJE, type Lectura, type Muestra, type Punto } from "@/lib/pose";
+import { comparar, entrenar, MIN_REPS, remuestrear } from "@/lib/referencia";
 import type { Analisis } from "@/lib/types";
+import { useApp } from "./AppProvider";
 import { Aviso } from "./ui";
 
 const MODELO = "/models/pose_landmarker_lite.task"; // copia local opcional (ver README)
 const MODELO_CDN = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 const HUESOS = [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28], [27, 31], [28, 32]] as const;
-const COLOR = { ok: "#35c46b", mal: "#ff5a4f", neutro: "#ffc933" };
-const CERO: Lectura = { visible: false, mensaje: "Colócate delante de la cámara", tono: "neutro", total: 0, validas: 0, errores: {} };
+const COLOR = { ok: "#35c46b", mal: "#ff5a4f", neutro: "#ffb02e" };
+const CERO: Lectura = { visible: false, mensaje: "Colócate delante de la cámara", tono: "neutro", total: 0, validas: 0, errores: {}, rep: null };
 
 let cache: Promise<PoseLandmarker> | null = null;
 async function crear(): Promise<PoseLandmarker> {
@@ -57,7 +59,14 @@ function dibujar(canvas: HTMLCanvasElement, v: HTMLVideoElement, p: Punto[] | un
   }
 }
 
-export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) {
+/** `grabar`: un entrenador graba repeticiones correctas para entrenar la referencia. */
+export function PoseCoach({ nombre, tipo, grabar = false }: { nombre: string; tipo: Analisis; grabar?: boolean }) {
+  const app = useApp();
+  const reps = app?.referencias[tipo];
+  const modelo = useMemo(() => (reps && !grabar ? entrenar(reps) : null), [reps, grabar]);
+  const [notas, setNotas] = useState<{ nota: number; detalle: string | null }[]>([]);
+  const [grabadas, setGrabadas] = useState<Muestra[][]>([]);
+  const volver = grabar ? "/entrenador" : "/hoy";
   const [fase, setFase] = useState<"inicio" | "cargando" | "activo" | "resumen">("inicio");
   const [camara, setCamara] = useState<"user" | "environment">("user");
   const [error, setError] = useState("");
@@ -86,13 +95,13 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
     setError("");
     setFase("cargando");
     setCamara(modo);
-    if (nueva) { analizador.current = crearAnalizador(tipo); setL(CERO); }
+    if (nueva) { analizador.current = crearAnalizador(tipo); setL(CERO); setNotas([]); setGrabadas([]); }
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error(), { name: "InsecureContext" });
       const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: modo, width: { ideal: 640 }, height: { ideal: 480 } } });
       if (id !== sesion.current) { s.getTracks().forEach((t) => t.stop()); return; }
       stream.current = s;
-      const modelo = await cargarModelo();
+      const pose = await cargarModelo();
       if (id !== sesion.current) return;
       const v = video.current!;
       v.srcObject = s;
@@ -106,9 +115,14 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
         if (v.currentTime === ultimo || v.readyState < 2) return;
         ultimo = v.currentTime;
         const ahora = performance.now();
-        const r = modelo.detectForVideo(v, ahora);
+        const r = pose.detectForVideo(v, ahora);
         const lectura: Lectura = r.worldLandmarks[0] ? analizador.current.procesar(r.worldLandmarks[0], ahora) : analizador.current.procesar([], ahora);
         dibujar(canvas.current!, v, r.landmarks[0], COLOR[lectura.tono]);
+        if (lectura.rep) {
+          const rep = lectura.rep;
+          if (grabar) setGrabadas((x) => [...x, remuestrear(rep)]);
+          else if (modelo) setNotas((x) => [...x, comparar(tipo, modelo, rep)]);
+        }
         const k = `${lectura.mensaje}|${lectura.total}|${lectura.validas}`;
         if (k !== clave) { clave = k; setL(lectura); }
       };
@@ -122,6 +136,13 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
     }
   }
 
+  const ultima = notas.at(-1);
+  const media = notas.length ? Math.round(notas.reduce((s, n) => s + n.nota, 0) / notas.length) : null;
+  const detalle = notas.reduce<(typeof notas)[number] | null>((p, n) => (n.detalle && (!p || n.nota < p.nota) ? n : p), null)?.detalle;
+  function guardarReferencia() {
+    app!.actualizar((x) => ({ referencias: { ...x.referencias, [tipo]: [...x.referencias[tipo], ...grabadas] } }));
+    setGrabadas([]);
+  }
   const principal = errorPrincipal(l.errores);
   const activo = fase === "activo" || fase === "cargando";
   const espejo = camara === "user" ? "-scale-x-100" : "";
@@ -136,11 +157,12 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
       {activo && (
         <>
           <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-gradient-to-b from-black/80 to-transparent p-4">
-            <p className="text-6xl leading-none font-extrabold tabular-nums">{l.validas}<span className="text-2xl text-suave">/{l.total}</span><span className="mt-1 block text-sm font-semibold text-suave">reps válidas</span></p>
+            <p className="text-6xl leading-none font-extrabold tabular-nums">{l.validas}<span className="text-2xl text-suave">/{l.total}</span><span className="mt-1 block text-sm font-semibold text-suave">reps válidas</span>{ultima && <span className="mt-2 block text-2xl text-texto">Técnica {ultima.nota}<span className="text-base text-suave">/100</span></span>}</p>
             <button className="btn-2" onClick={() => arrancar(camara === "user" ? "environment" : "user", false)}>Girar cámara</button>
           </div>
           <div className="absolute inset-x-0 bottom-0 space-y-3 bg-gradient-to-t from-black/90 to-transparent p-4 pt-16 pb-[calc(1rem+env(safe-area-inset-bottom))] text-center">
             <p aria-live="polite" className="text-4xl leading-tight font-extrabold text-balance" style={{ color: COLOR[l.tono] }}>{fase === "cargando" ? "Preparando la cámara…" : l.mensaje}</p>
+            {ultima?.detalle && <p className="text-lg font-semibold">{ultima.detalle}</p>}
             <p className="text-xs text-suave">El vídeo se analiza en tu móvil y no sale de él.</p>
             <button className="btn-1 w-full" onClick={() => { parar(); setFase("resumen"); }}>Terminar</button>
           </div>
@@ -149,7 +171,9 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
 
       {fase === "inicio" && (
         <div className="entra space-y-4">
-          <h1 className="text-3xl font-extrabold">Técnica: {nombre}</h1>
+          <h1 className="text-3xl font-extrabold">{grabar ? "Grabar referencia" : "Técnica"}: {nombre}</h1>
+          {grabar && <Aviso>Haz repeticiones con técnica impecable. Solo se guardan los ángulos de las que pasan todas las reglas; el vídeo no se graba.</Aviso>}
+          {!grabar && !modelo && <Aviso>Todavía no hay referencia de entrenador para este ejercicio (mínimo {MIN_REPS} repeticiones): se revisa con reglas generales.</Aviso>}
           <section className="card space-y-2">
             <h2 className="font-bold">Antes de empezar</h2>
             <ul className="list-disc space-y-1.5 pl-5 text-suave">
@@ -162,7 +186,7 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
           {error && <Aviso tono="error">{error}</Aviso>}
           <button className="btn-1 w-full" onClick={() => arrancar("user", true)}>Usar cámara frontal</button>
           <button className="btn-2 w-full" onClick={() => arrancar("environment", true)}>Usar cámara trasera</button>
-          <Link href="/hoy" className="btn w-full text-suave">Volver</Link>
+          <Link href={volver} className="btn w-full text-suave">Volver</Link>
         </div>
       )}
 
@@ -172,13 +196,15 @@ export function PoseCoach({ nombre, tipo }: { nombre: string; tipo: Analisis }) 
           <div className="card py-8">
             <p className="text-7xl font-extrabold tabular-nums">{l.validas}<span className="text-3xl text-suave">/{l.total}</span></p>
             <p className="text-suave">reps válidas</p>
+            {media !== null && <p className="mt-3 text-2xl font-bold">Técnica {media}/100</p>}
           </div>
           <div className="card">
-            <p className="text-sm text-suave">{principal ? "Lo que más puedes mejorar" : l.total ? "Sin errores repetidos" : "No se ha contado ninguna repetición"}</p>
-            <p className="text-2xl font-extrabold">{principal ? `${MENSAJE[principal]} (${l.errores[principal]}×)` : l.total ? "Buena serie" : "Prueba a alejarte un poco más"}</p>
+            <p className="text-sm text-suave">{principal || detalle ? "Lo que más puedes mejorar" : l.total ? "Sin errores repetidos" : "No se ha contado ninguna repetición"}</p>
+            <p className="text-2xl font-extrabold">{principal ? `${MENSAJE[principal]} (${l.errores[principal]}×)` : detalle ? detalle : l.total ? "Buena serie" : "Prueba a alejarte un poco más"}</p>
           </div>
-          <button className="btn-1 w-full" onClick={() => arrancar(camara, true)}>Repetir</button>
-          <Link href="/hoy" className="btn-2 w-full">Volver al entrenamiento</Link>
+          {grabadas.length > 0 && <button className="btn-1 w-full" onClick={guardarReferencia}>Guardar {grabadas.length} en la referencia</button>}
+          <button className={grabadas.length ? "btn-2 w-full" : "btn-1 w-full"} onClick={() => arrancar(camara, true)}>Repetir</button>
+          <Link href={volver} className="btn-2 w-full">Volver</Link>
         </div>
       )}
     </main>
