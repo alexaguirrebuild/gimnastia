@@ -1,12 +1,13 @@
 "use client";
-import { useState } from "react";
+import { use, useState } from "react";
 import { useApp } from "@/components/AppProvider";
 import { ProfileForm } from "@/components/ProfileForm";
 import { Cargando, Pagina } from "@/components/ui";
 
-export default function PerfilPage() {
+export default function PerfilPage({ searchParams }: { searchParams: Promise<{ nuevo?: string }> }) {
+  const { nuevo } = use(searchParams);
   const { listo, users, user, setUserId } = useApp();
-  const [form, setForm] = useState<"nuevo" | "editar" | null>(null);
+  const [form, setForm] = useState<"nuevo" | "editar" | null>(nuevo ? "nuevo" : null);
 
   if (!listo || !user) return <Pagina titulo="Perfil"><Cargando /></Pagina>;
   if (form) return <Pagina titulo={form === "nuevo" ? "Nuevo socio" : "Editar perfil"}><ProfileForm inicial={form === "editar" ? user : null} onCancel={() => setForm(null)} /></Pagina>;
