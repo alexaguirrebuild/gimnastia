@@ -11,5 +11,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!body.success) return Response.json({ error: "Datos no válidos" }, { status: 400 });
   const { estado, userId = null } = body.data;
   const ok = estado === "ocupada" ? ocupar(id, userId) : liberar(id, userId);
-  return Response.json({ ok, machines: listMachines() }, { status: !ok && estado === "ocupada" && userId ? 409 : 200 });
+  if (!ok && estado === "ocupada" && userId) return Response.json({ error: "Otra persona está usando esta máquina" }, { status: 409 });
+  return Response.json({ ok, machines: listMachines() });
 }
