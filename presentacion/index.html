@@ -72,11 +72,11 @@ h2 em, h1 em, .display em { font-style: normal; color: var(--acento); }
 /* Solución */
 .solucion { --gx: 80%; --gy: 50%; }
 .dos { display: grid; grid-template-columns: 1fr 700px; gap: 60px; height: 100%; }
-.solucion h2 { font-size: 100px; }
-.clave { margin-top: 34px; background: color-mix(in srgb, var(--acento) 14%, var(--panel)); border-left: 10px solid var(--acento); border-radius: 0 28px 28px 0; padding: 26px 36px; font-size: 31px; line-height: 1.35; font-weight: 600; max-width: 960px; }
-.bullets { list-style: none; margin-top: 34px; display: grid; gap: 16px; }
-.bullets li { display: flex; gap: 22px; align-items: center; font-size: 31px; font-weight: 500; }
-.bullets svg { width: 52px; height: 52px; flex: none; color: var(--acento); }
+.solucion h2 { font-size: 88px; }
+.clave { margin-top: 34px; background: color-mix(in srgb, var(--acento) 14%, var(--panel)); border-left: 10px solid var(--acento); border-radius: 0 28px 28px 0; padding: 22px 32px; font-size: 28px; line-height: 1.35; font-weight: 600; max-width: 960px; }
+.bullets { list-style: none; margin-top: 28px; display: grid; gap: 14px; }
+.bullets li { display: flex; gap: 22px; align-items: center; font-size: 28px; font-weight: 500; }
+.bullets svg { width: 46px; height: 46px; flex: none; color: var(--acento); }
 .telefonos { position: relative; }
 .telefono { position: absolute; width: 360px; border-radius: 54px; border: 12px solid #1c1d22; background: #000; overflow: hidden; box-shadow: 0 50px 100px -20px #000, 0 0 0 2px #2c2e35; }
 .telefono img { display: block; width: 100%; }
@@ -90,9 +90,11 @@ h2 em, h1 em, .display em { font-style: normal; color: var(--acento); }
 .kpi .flecha { width: 100px; height: 100px; color: var(--c); }
 .kpi .flecha path { stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.3s var(--ease-mov); transition-delay: calc(500ms + var(--i) * 160ms); }
 .activa .kpi .flecha path { stroke-dashoffset: 0; }
-.kpi h3 { font: 800 88px/1 var(--display); text-transform: uppercase; margin-top: 18px; color: var(--c); }
+.kpi h3 { font: 800 80px/1 var(--display); text-transform: uppercase; margin-top: 18px; color: var(--c); }
 .kpi p { font-size: 32px; line-height: 1.3; margin-top: 16px; color: var(--texto); max-width: 470px; }
 .franja { margin-top: auto; display: flex; align-items: center; gap: 40px; background: var(--panel); border-radius: 32px; padding: 34px 46px; font-size: 32px; line-height: 1.35; }
+.proximo { display: inline-block; white-space: nowrap; vertical-align: 2px; margin-left: 8px; padding: 3px 10px 2px; border-radius: 999px; border: 2px solid currentColor; font: 700 20px/1 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--suave); }
+.precio-grande small { font-size: 40px; margin-left: 10px; letter-spacing: 0; }
 .franja .grande { font: 800 72px/1 var(--display); color: var(--acento); white-space: nowrap; }
 .x { display: inline-block; border: 3px dashed var(--acento); color: var(--acento); border-radius: 12px; padding: 0 12px; font-weight: 700; }
 
@@ -103,6 +105,7 @@ h2 em, h1 em, .display em { font-style: normal; color: var(--acento); }
 .bloque h3 { font: 800 84px/.95 var(--display); text-transform: uppercase; margin-top: 18px; }
 .bloque p { font-size: 32px; line-height: 1.35; margin-top: 20px; color: var(--suave); }
 .bloque.recurrente { background: var(--acento); color: #111; }
+.bloque.recurrente .proximo { color: #2a2310; }
 .bloque.recurrente .tag, .bloque.recurrente p { color: #2a2310; }
 .nota { margin-top: 44px; display: flex; gap: 50px; font-size: 32px; line-height: 1.35; }
 .nota div { flex: 1; padding-left: 28px; border-left: 4px solid var(--linea); }
@@ -181,14 +184,14 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
   <!-- 1 · PROBLEMA -->
   <section class="slide problema" data-titulo="El problema" data-seg="30" style="--brillo: var(--rojo)">
     <p class="eyebrow r" style="--i:0">El problema</p>
-    <h2 class="r" style="--i:1">Cada vez hay más competencia, y que un cliente <em>se quede</em> importa tanto como que <em>se inscriba</em>.</h2>
+    <h2 class="r" style="--i:1">El gimnasio no puede subir la cuota. <em>Tiene que perder menos socios.</em></h2>
     <div class="datos">
-      <div class="dato r" style="--i:2; --c: var(--rojo)"><div class="num"><span data-cuenta="50">50</span>%</div><p>de quienes no van al gimnasio dice que ir le da miedo<sup>1</sup></p></div>
-      <div class="dato r" style="--i:3; --c: var(--azul)"><div class="num"><span data-cuenta="7">7</span> de 10</div><p>mujeres en España se sienten intimidadas en el gimnasio<sup>2</sup></p></div>
-      <div class="dato r" style="--i:4; --c: var(--acento)"><div class="num" data-cuenta="5806">5.806</div><p>gimnasios en España compitiendo por los mismos clientes<sup>3</sup></p></div>
+      <div class="dato r" style="--i:2; --c: var(--rojo)"><div class="num"><span data-cuenta="90">90</span> días</div><p>Antes de ese plazo se va entre 1 de cada 5 y casi la mitad de las altas<sup>1</sup></p></div>
+      <div class="dato r" style="--i:3; --c: var(--azul)"><div class="num"><span data-cuenta="50">50</span>%</div><p>de quienes no van al gimnasio dice que ir le da miedo: el novato no sabe por dónde empezar<sup>2</sup></p></div>
+      <div class="dato r" style="--i:4; --c: var(--acento)"><div class="num" data-cuenta="5806">5.806</div><p>gimnasios en España compiten por los mismos socios: subir precios no es opción<sup>3</sup></p></div>
     </div>
-    <p class="fuente">1 PureGym, encuesta Censuswide a 1.000 no socios, R. Unido, 2019. · 2 Planet Fitness, «Los españoles y el gimnasio». · 3 España Activa y Deloitte, I Informe Anual del Sector del Fitness en España, 2025.</p>
-    <aside class="notas">El gimnasio tiene dos frentes. Captar: la mitad de quienes no van dice que le da miedo ir, y en España siete de cada diez mujeres se sienten intimidadas. Y retener: con casi 5.800 centros, el que se apunta y no avanza se va a otro o lo deja. El abandono se concentra al principio: según el estudio, entre uno de cada cinco y casi la mitad de las altas se van en los primeros 90 días. Captar y retener pesan lo mismo.</aside>
+    <p class="fuente">1 Gymdesk, Gym Retention Benchmarks 2026; Wodify (datos prepandemia). · 2 PureGym, encuesta Censuswide a 1.000 no socios, R. Unido, 2019. · 3 España Activa y Deloitte, I Informe Anual del Sector del Fitness en España, 2025.</p>
+    <aside class="notas">Nos centramos en gimnasios de gama media y alta, con cuotas de 40 euros o más. Con casi 5.800 centros compitiendo, no pueden subir la cuota: la única forma de crecer es perder menos socios. Y el socio se pierde pronto: antes de los 90 días se va entre uno de cada cinco y casi la mitad de las altas, según el estudio. ¿Por qué? Porque el novato no sabe por dónde empezar: a la mitad de quienes no van les da miedo ir. [Si tenéis la fuente de la cuota media de 46,7 € y la subida del 0,5 %, decidla aquí; sin fuente, mejor no.]</aside>
   </section>
 
   <!-- 2 · SOLUCIÓN -->
@@ -197,11 +200,12 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
       <div>
         <p class="eyebrow r" style="--i:0">La solución</p>
         <h2 class="r" style="--i:1">Un entrenador personal con IA, con <em>la marca de tu gimnasio</em>.</h2>
-        <p class="clave r" style="--i:2">Sin miedo a hacer el ridículo ni vergüenza de preguntar: el socio aprende y avanza sin exponerse, con la confianza de la marca de su gimnasio.</p>
+        <p class="clave r" style="--i:2">El socio sabe qué hacer desde el primer día, sin miedo al ridículo ni vergüenza de preguntar. Y confía, porque detrás está su gimnasio.</p>
         <ul class="bullets">
-          <li class="r" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11l1 1 2-2M9 16l1 1 2-2M14 11h2M14 16h2"/></svg>Rutina adaptada a su nivel, su tiempo y sus molestias</li>
-          <li class="r" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></svg>Vídeos y alternativas para usar cada máquina</li>
-          <li class="r" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-5.5 7-5.5s6 1.5 7 5.5M16 8h6M19 5l3 3-3 3"/></svg>Escala a un entrenador humano cuando hace falta</li>
+          <li class="r" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></svg><span>El dueño graba la sala y la IA reconoce sus máquinas <span class="proximo">Próximo</span></span></li>
+          <li class="r" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11l1 1 2-2M9 16l1 1 2-2M14 11h2M14 16h2"/></svg>Plan para cada socio nuevo con las máquinas de su gimnasio</li>
+          <li class="r" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>Coach en la sala y técnica corregida con la cámara</li>
+          <li class="r" style="--i:6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-5.5 7-5.5s6 1.5 7 5.5M16 8h6M19 5l3 3-3 3"/></svg><span>Aviso al entrenador cuando un socio empieza a faltar, con el mensaje ya escrito <span class="proximo">Próximo</span></span></li>
         </ul>
       </div>
       <div class="telefonos">
@@ -209,20 +213,21 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
         <div class="telefono t2 r" style="--i:3"><img src="img/coach-fisio.jpg" alt="Coach: ante una molestia, deriva a fisioterapia"></div>
       </div>
     </div>
-    <aside class="notas">GimnastIA es un entrenador personal con IA que el gimnasio ofrece con su propia marca. Conoce sus máquinas y su sala, resuelve dudas de entrenamiento, nutrición y salud, y cuando algo no le toca, como una molestia, deriva a un profesional. La clave: el socio novato aprende sin pasar vergüenza, y confía porque detrás está su gimnasio, no una IA genérica. Parece una app para el socio; en realidad es una herramienta para que el gimnasio facture más.</aside>
+    <aside class="notas">GimnastIA es un entrenador personal con IA que el gimnasio ofrece con su propia marca. Cada socio nuevo recibe un plan con las máquinas de su gimnasio, tiene un coach que le responde en la sala y una cámara que le corrige la técnica: sabe qué hacer desde el primer día. Lo siguiente que construimos: el dueño graba la sala y la IA reconoce las máquinas, y cuando un socio empieza a faltar, su entrenador recibe un aviso con el mensaje ya escrito y lo aprueba con un toque.</aside>
   </section>
 
   <!-- 3 · NEGOCIO DEL GIMNASIO -->
   <section class="slide" data-titulo="¿Cómo ayuda al negocio?" data-seg="25" style="--brillo: var(--verde)">
     <p class="eyebrow r" style="--i:0">¿Cómo ayuda al gimnasio?</p>
-    <h2 class="r" style="--i:1">Más altas, menos bajas, <em>más facturación</em>.</h2>
+    <h2 class="r" style="--i:1">Primero retener. <em>Después captar.</em></h2>
     <div class="kpis">
-      <div class="kpi r" style="--i:2; --c: var(--azul)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Captación</h3><p>Convierte en socio a quien duda por falta de experiencia.</p></div>
-      <div class="kpi r" style="--i:3; --c: var(--verde)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Más LTV</h3><p>Evita la fuga de quien se estanca o no sale de la inexperiencia.</p></div>
-      <div class="kpi r" style="--i:4; --c: var(--acento)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Facturación</h3><p>La consecuencia de las dos anteriores.</p></div>
+      <div class="kpi r" style="--i:2; --c: var(--verde)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Retención</h3><p>El novato no abandona por no saber empezar, y el entrenador actúa antes de la baja.</p></div>
+      <div class="kpi r" style="--i:3; --c: var(--acento)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>En euros</h3><p>El dueño ve en euros lo que retiene cada mes. <span class="proximo">Próximo</span></p></div>
+      <div class="kpi r" style="--i:4; --c: var(--azul)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Captación</h3><p>El futuro socio recorre la sala en 3D antes de apuntarse. Más adelante, Salud Activa como canal.<sup>4</sup></p></div>
     </div>
-    <div class="franja r" style="--i:5"><span class="grande">3 meses gratis</span><span>Para socios actuales y nuevas altas. Desde el 4.º mes, quien quiera seguir paga un <span class="x">+[X] %</span> fijado por el gimnasio.</span></div>
-    <aside class="notas">Para el gimnasio son tres palancas. Capta al que dudaba por no saber por dónde empezar. Retiene al que se iba por estancarse, así que cada socio deja más dinero a lo largo del tiempo. Y las dos juntas suben la facturación. Lo ofrece gratis tres meses, justo la fase crítica en la que el novato abandona. A partir del cuarto mes, quien quiera mantenerlo paga un pequeño extra que decide el propio gimnasio.</aside>
+    <div class="franja r" style="--i:5"><span class="grande">3 meses</span><span>Captar a alguien que se va a los tres meses es tirar el dinero. Por eso primero se retiene.</span></div>
+    <p class="fuente">4 Salud Activa: programa de la Comunidad de Madrid de prescripción de actividad física desde los centros de salud.</p>
+    <aside class="notas">Nuestro fuerte es la retención: el novato deja de abandonar por no saber empezar y, cuando alguien empieza a faltar, el entrenador actúa antes de que se dé de baja. El dueño verá en euros lo que retiene cada mes. La captación va después: el mismo gimnasio en 3D deja que el futuro socio recorra la sala antes de apuntarse, y más adelante Salud Activa, el programa de la Comunidad en el que los centros de salud recetan ejercicio, puede traer socios nuevos. Primero se retiene y después se capta, porque captar a alguien que se va a los tres meses es tirar el dinero.</aside>
   </section>
 
   <!-- 4 · MODELO DE NEGOCIO -->
@@ -230,14 +235,14 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
     <p class="eyebrow r" style="--i:0">Nuestro modelo de negocio</p>
     <h2 class="r" style="--i:1">Nuestro cliente es <em>el gimnasio</em>.</h2>
     <div class="bloques">
-      <div class="bloque r" style="--i:2"><p class="tag">Pago único</p><h3>Set-up inicial</h3><p>Implantación, personalización con su marca e integración con su sala y sus máquinas.</p></div>
-      <div class="bloque recurrente r" style="--i:3"><p class="tag">Recurrente</p><h3>Fee mensual</h3><p>Mantenimiento del servicio, mejoras continuas y resolución de incidencias.</p></div>
+      <div class="bloque recurrente r" style="--i:2"><p class="tag">Suscripción</p><h3 class="precio-grande"><span data-cuenta="199">199</span> €<small>/mes por gimnasio</small></h3><p>Para gimnasios de gama media y alta, con cuota de 40&nbsp;€ al mes o más.</p></div>
+      <div class="bloque r" style="--i:3"><p class="tag">Se paga sola</p><h3><span data-cuenta="5">5</span> socios</h3><p>Con 5 socios que no se dan de baja (5&nbsp;×&nbsp;40&nbsp;€&nbsp;=&nbsp;200&nbsp;€), la herramienta está pagada. El resto es beneficio para el gimnasio.</p></div>
     </div>
     <div class="nota">
-      <div class="r" style="--i:4"><strong>Tarifa a convenir</strong> según el tamaño del club y el volumen de socios.</div>
-      <div class="r" style="--i:5"><strong>Coste por socio mínimo</strong> (IA e infraestructura): margen alto y retorno claro para el gimnasio.</div>
+      <div class="r" style="--i:4"><strong>Coste por gimnasio bajo</strong> (IA e infraestructura): margen alto.</div>
+      <div class="r" style="--i:5"><strong>Retorno fácil de medir:</strong> socios retenidos × cuota.</div>
     </div>
-    <aside class="notas">Nuestro cliente es el gimnasio, no el socio. Cobramos una implantación inicial, donde lo personalizamos con su marca, su sala y sus máquinas, y una cuota mensual por mantenimiento y mejoras. No damos precio de catálogo: depende del tamaño del club. Y la cuenta es sencilla: con que ayudemos a salvar o captar un puñado de socios al mes, ya cubre lo que nos paga; el resto es beneficio para él.</aside>
+    <aside class="notas">Nuestro cliente es el gimnasio, no el socio. Cobramos 199 euros al mes por gimnasio, pensado para la gama media y alta, con cuotas de 40 euros o más. La cuenta es sencilla: con cinco socios que no se van, la herramienta está pagada; a partir de ahí, todo es beneficio para el gimnasio. Y nuestro coste por gimnasio es bajo, así que el margen es alto.</aside>
   </section>
 
   <!-- 5 · VIABILIDAD Y SEGURIDAD -->
@@ -262,7 +267,7 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
       <video src="demo.mp4" playsinline muted preload="metadata" onerror="this.remove()" onloadeddata="this.nextElementSibling.remove()"></video>
       <div class="marcador">Insertar vídeo demo · 30 s</div>
     </div>
-    <aside class="notas">[Vídeo de 30 segundos] Inicio con el entreno de hoy y la máquina en 3D. Preguntamos al coach «me molesta la rodilla en la sentadilla»: deja el ejercicio, propone alternativas que no cargan la rodilla y ofrece cita con fisio. «¿Dónde está?» nos lleva por el mapa 3D del gimnasio. Y la cámara cuenta repeticiones y corrige la técnica en directo.</aside>
+    <aside class="notas">[Vídeo de 30 segundos] Inicio con el plan de hoy y la máquina en 3D. Preguntamos al coach «me molesta la rodilla en la sentadilla»: deja el ejercicio, propone alternativas que no cargan la rodilla y ofrece cita con fisio. «¿Dónde está?» nos lleva por el mapa 3D del gimnasio. Y la cámara cuenta repeticiones y corrige la técnica en directo.</aside>
   </section>
 
   <!-- 7 · CIERRE -->
@@ -270,13 +275,13 @@ body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px;
     <div class="cinta" style="bottom:0"></div>
     <p class="eyebrow r" style="--i:0">Gracias</p>
     <h2 class="r" style="--i:1">Probad nuestro <em>MVP</em>.</h2>
-    <p class="lead r" style="--i:2">Se lo ofrecemos a la Comunidad de Madrid como agradecimiento por patrocinar este hackathon.</p>
+    <p class="lead r" style="--i:2">Se lo ofrecemos a la Comunidad de Madrid como agradecimiento por patrocinar este hackathon, y con Salud Activa como siguiente paso juntos.</p>
     <p class="ancla r" style="--i:3">Que ningún socio abandone por no saber empezar.</p>
     <div class="firma">
       <div class="logo r" style="--i:4"><div class="marcador">Logo</div><span class="wordmark">Gimnast<b>IA</b></span></div>
       <div class="qr r" style="--i:5"><svg height="300" width="300" viewBox="0 0 25 25" role="img"><title>QR del prototipo</title><path fill="transparent" d="M0,0 h25v25H0z" shape-rendering="crispEdges"></path><path fill="#0e0f11" d="M0 0h7v1H0zM8 0h1v1H8zM10 0h2v1H10zM13 0h4v1H13zM18,0 h7v1H18zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM12 1h3v1H12zM18 1h1v1H18zM24,1 h1v1H24zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h4v1H8zM14 2h2v1H14zM18 2h1v1H18zM20 2h3v1H20zM24,2 h1v1H24zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h8v1H8zM18 3h1v1H18zM20 3h3v1H20zM24,3 h1v1H24zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM11 4h1v1H11zM13 4h1v1H13zM15 4h2v1H15zM18 4h1v1H18zM20 4h3v1H20zM24,4 h1v1H24zM0 5h1v1H0zM6 5h1v1H6zM8 5h3v1H8zM13 5h1v1H13zM16 5h1v1H16zM18 5h1v1H18zM24,5 h1v1H24zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18,6 h7v1H18zM10 7h2v1H10zM14 7h2v1H14zM0 8h2v1H0zM4 8h3v1H4zM10 8h1v1H10zM12 8h1v1H12zM14 8h2v1H14zM19 8h1v1H19zM21,8 h4v1H21zM0 9h3v1H0zM5 9h1v1H5zM7 9h2v1H7zM11 9h1v1H11zM14 9h2v1H14zM17 9h1v1H17zM20 9h2v1H20zM23 9h1v1H23zM1 10h2v1H1zM5 10h7v1H5zM13 10h3v1H13zM17 10h6v1H17zM0 11h3v1H0zM4 11h2v1H4zM8 11h2v1H8zM12 11h1v1H12zM15 11h1v1H15zM19 11h1v1H19zM22 11h2v1H22zM2 12h1v1H2zM6 12h1v1H6zM11 12h2v1H11zM17 12h3v1H17zM21,12 h4v1H21zM0 13h3v1H0zM5 13h1v1H5zM8 13h6v1H8zM15 13h2v1H15zM20 13h1v1H20zM23 13h1v1H23zM2 14h3v1H2zM6 14h2v1H6zM9 14h3v1H9zM13 14h4v1H13zM18 14h5v1H18zM2 15h1v1H2zM4 15h1v1H4zM11 15h2v1H11zM15 15h1v1H15zM19 15h2v1H19zM22 15h2v1H22zM0 16h4v1H0zM6 16h1v1H6zM11 16h2v1H11zM16 16h7v1H16zM8 17h1v1H8zM10 17h2v1H10zM13 17h4v1H13zM20 17h1v1H20zM0 18h7v1H0zM9 18h4v1H9zM14 18h1v1H14zM16 18h1v1H16zM18 18h1v1H18zM20 18h1v1H20zM0 19h1v1H0zM6 19h1v1H6zM8 19h1v1H8zM10 19h3v1H10zM14 19h1v1H14zM16 19h1v1H16zM20,19 h5v1H20zM0 20h1v1H0zM2 20h3v1H2zM6 20h1v1H6zM8 20h1v1H8zM12 20h1v1H12zM16 20h8v1H16zM0 21h1v1H0zM2 21h3v1H2zM6 21h1v1H6zM10 21h2v1H10zM13 21h1v1H13zM15 21h1v1H15zM17 21h3v1H17zM22,21 h3v1H22zM0 22h1v1H0zM2 22h3v1H2zM6 22h1v1H6zM10 22h4v1H10zM15 22h4v1H15zM21 22h1v1H21zM23 22h1v1H23zM0 23h1v1H0zM6 23h1v1H6zM8 23h3v1H8zM15 23h1v1H15zM18 23h6v1H18zM0 24h7v1H0zM8 24h1v1H8zM12 24h1v1H12zM15 24h1v1H15zM17 24h2v1H17zM22,24 h3v1H22z" shape-rendering="crispEdges"></path></svg><p>Pruébalo ya<small>gymmate-tau.vercel.app</small></p></div>
     </div>
-    <aside class="notas">Gracias. Ofrecemos a la Comunidad de Madrid probar nuestro MVP, en agradecimiento por patrocinar este hackathon. El código QR lleva a la app. Que ningún socio abandone por no saber empezar.</aside>
+    <aside class="notas">Gracias. Ofrecemos a la Comunidad de Madrid probar nuestro MVP, en agradecimiento por patrocinar este hackathon, y nos encantaría conectarlo con Salud Activa. El código QR lleva a la app. Que ningún socio abandone por no saber empezar.</aside>
   </section>
 
 </div>
