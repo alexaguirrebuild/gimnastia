@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GimnastIA · Pitch AI Boost</title>
+<meta name="description" content="IA que entrena a tus socios y hace crecer tu gimnasio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* ===== Marca: cambia aquí logo, colores y tipografías ===== */
+:root {
+  --fondo: #0e0f11;
+  --panel: #18191d;
+  --panel-2: #23242a;
+  --linea: #34363e;
+  --texto: #f2f0ea;
+  --suave: #a7abb6;
+  --acento: #f2b400;          /* color principal de la marca */
+  --rojo: #e0321f; --azul: #3b6cf0; --verde: #17a65c;  /* colores de los discos */
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue Condensed", sans-serif;
+  --cuerpo: "Barlow", system-ui, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-mov: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: var(--texto); font-family: var(--cuerpo); overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* Escenario fijo 1920×1080 que se escala a la pantalla */
+#escenario { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform: translate(-50%, -50%) scale(var(--k, 1)); background: var(--fondo); overflow: hidden; }
+
+.slide { position: absolute; inset: 0; padding: 110px 140px 120px; display: flex; flex-direction: column; opacity: 0; transform: scale(1.035); filter: blur(14px); pointer-events: none; transition: opacity .7s var(--ease), transform 1.1s var(--ease), filter .8s var(--ease); }
+.slide.activa { opacity: 1; transform: none; filter: none; pointer-events: auto; }
+.slide.pasada { transform: scale(.965); }
+.slide::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(1100px 700px at var(--gx, 85%) var(--gy, 0%), color-mix(in srgb, var(--brillo, var(--acento)) 16%, transparent), transparent 70%); }
+
+/* Entrada escalonada de cada pieza */
+.r { opacity: 0; transform: translateY(34px); filter: blur(10px); transition: opacity .9s var(--ease), transform 1.2s var(--ease), filter .9s var(--ease); transition-delay: calc(180ms + var(--i, 0) * 110ms); }
+.activa .r { opacity: 1; transform: none; filter: none; }
+.slide:not(.activa) .r { transition-duration: .25s; transition-delay: 0s; }
+
+/* Tipografía */
+.eyebrow { font: 600 30px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--acento); }
+h1, h2, .display { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .9; letter-spacing: -0.01em; }
+h2 { font-size: 132px; margin-top: 28px; max-width: 1500px; }
+h2 em, h1 em, .display em { font-style: normal; color: var(--acento); }
+.lead { font-size: 40px; line-height: 1.3; color: var(--suave); max-width: 1180px; margin-top: 34px; font-weight: 500; }
+.fuente { position: absolute; left: 140px; right: 360px; bottom: 46px; font-size: 19px; line-height: 1.4; color: #7d818c; }
+.marcador { display: inline-grid; place-items: center; border: 3px dashed var(--acento); color: var(--acento); border-radius: 28px; font: 700 30px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; text-align: center; }
+.wordmark { font: 800 1em/1 var(--display); text-transform: uppercase; letter-spacing: -0.01em; }
+.wordmark b { color: var(--acento); font-weight: 800; }
+
+/* Portada */
+.portada { align-items: center; justify-content: center; text-align: center; --gx: 50%; --gy: 40%; }
+.portada .marcador { width: 230px; height: 230px; }
+.portada h1 { font-size: 250px; margin-top: 40px; }
+.portada .lead { margin: 30px auto 0; font-size: 46px; color: var(--texto); max-width: 1300px; }
+.pie { position: absolute; bottom: 56px; left: 0; right: 0; text-align: center; font: 600 26px/1 var(--display); letter-spacing: .18em; text-transform: uppercase; color: var(--suave); }
+.cinta { position: absolute; left: 0; right: 0; height: 18px; background: repeating-linear-gradient(-45deg, var(--acento) 0 28px, #17181b 28px 56px); opacity: .9; }
+
+/* Problema */
+.problema h2 { font-size: 96px; max-width: 1640px; }
+.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: auto; }
+.dato { background: var(--panel); border-radius: 36px; padding: 44px 46px 48px; border-top: 8px solid var(--c, var(--acento)); }
+.dato .num { font: 800 150px/.9 var(--display); color: var(--c, var(--acento)); font-variant-numeric: tabular-nums; }
+.dato p { font-size: 32px; line-height: 1.3; margin-top: 22px; color: var(--texto); }
+
+/* Solución */
+.solucion { --gx: 80%; --gy: 50%; }
+.dos { display: grid; grid-template-columns: 1fr 700px; gap: 60px; height: 100%; }
+.solucion h2 { font-size: 100px; }
+.clave { margin-top: 34px; background: color-mix(in srgb, var(--acento) 14%, var(--panel)); border-left: 10px solid var(--acento); border-radius: 0 28px 28px 0; padding: 26px 36px; font-size: 31px; line-height: 1.35; font-weight: 600; max-width: 960px; }
+.bullets { list-style: none; margin-top: 34px; display: grid; gap: 16px; }
+.bullets li { display: flex; gap: 22px; align-items: center; font-size: 31px; font-weight: 500; }
+.bullets svg { width: 52px; height: 52px; flex: none; color: var(--acento); }
+.telefonos { position: relative; }
+.telefono { position: absolute; width: 360px; border-radius: 54px; border: 12px solid #1c1d22; background: #000; overflow: hidden; box-shadow: 0 50px 100px -20px #000, 0 0 0 2px #2c2e35; }
+.telefono img { display: block; width: 100%; }
+.telefono.t1 { left: 20px; top: -10px; transform: rotate(-4deg); }
+.telefono.t2 { right: 0; top: 120px; transform: rotate(5deg); }
+.activa .telefono.t1 { transition-delay: 300ms; } .activa .telefono.t2 { transition-delay: 480ms; }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 50px; }
+.kpi { text-align: left; }
+.kpi .flecha { width: 100px; height: 100px; color: var(--c); }
+.kpi .flecha path { stroke-dasharray: 220; stroke-dashoffset: 220; transition: stroke-dashoffset 1.3s var(--ease-mov); transition-delay: calc(500ms + var(--i) * 160ms); }
+.activa .kpi .flecha path { stroke-dashoffset: 0; }
+.kpi h3 { font: 800 88px/1 var(--display); text-transform: uppercase; margin-top: 18px; color: var(--c); }
+.kpi p { font-size: 32px; line-height: 1.3; margin-top: 16px; color: var(--texto); max-width: 470px; }
+.franja { margin-top: auto; display: flex; align-items: center; gap: 40px; background: var(--panel); border-radius: 32px; padding: 34px 46px; font-size: 32px; line-height: 1.35; }
+.franja .grande { font: 800 72px/1 var(--display); color: var(--acento); white-space: nowrap; }
+.x { display: inline-block; border: 3px dashed var(--acento); color: var(--acento); border-radius: 12px; padding: 0 12px; font-weight: 700; }
+
+/* Modelo */
+.bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 64px; }
+.bloque { background: var(--panel); border-radius: 36px; padding: 50px; }
+.bloque .tag { font: 600 28px/1 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--suave); }
+.bloque h3 { font: 800 84px/.95 var(--display); text-transform: uppercase; margin-top: 18px; }
+.bloque p { font-size: 32px; line-height: 1.35; margin-top: 20px; color: var(--suave); }
+.bloque.recurrente { background: var(--acento); color: #111; }
+.bloque.recurrente .tag, .bloque.recurrente p { color: #2a2310; }
+.nota { margin-top: 44px; display: flex; gap: 50px; font-size: 32px; line-height: 1.35; }
+.nota div { flex: 1; padding-left: 28px; border-left: 4px solid var(--linea); }
+.nota strong { color: var(--texto); }
+
+/* Viabilidad */
+.rejilla { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 40px; margin-top: 60px; }
+.pieza { display: flex; gap: 28px; align-items: flex-start; background: var(--panel); border-radius: 30px; padding: 36px 40px; }
+.pieza svg { width: 64px; height: 64px; flex: none; color: var(--c, var(--acento)); }
+.pieza h3 { font: 800 50px/1 var(--display); text-transform: uppercase; }
+.pieza p { font-size: 28px; line-height: 1.35; margin-top: 12px; color: var(--suave); }
+
+/* Demo */
+.demo { align-items: center; --gx: 50%; --gy: 100%; }
+.demo h2 { margin-top: 14px; font-size: 110px; text-align: center; }
+.marco { margin-top: 44px; width: 1280px; aspect-ratio: 16 / 9; border-radius: 40px; overflow: hidden; background: var(--panel); position: relative; box-shadow: 0 60px 120px -30px #000; }
+.marco video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.marco .marcador { position: absolute; inset: 0; border-radius: 40px; font-size: 44px; }
+
+/* Cierre */
+.cierre { --gx: 30%; --gy: 100%; }
+.cierre h2 { font-size: 168px; white-space: nowrap; }
+.cierre .lead { color: var(--texto); }
+.firma { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 60px; }
+.firma .logo { display: flex; align-items: center; gap: 36px; }
+.firma .marcador { width: 150px; height: 150px; font-size: 24px; }
+.firma .wordmark { font-size: 110px; }
+.qr { display: flex; align-items: center; gap: 30px; background: var(--texto); color: #0e0f11; border-radius: 32px; padding: 24px 34px 24px 24px; }
+.qr svg { width: 210px; height: 210px; }
+.qr p { font: 800 46px/1 var(--display); text-transform: uppercase; }
+.qr small { display: block; margin-top: 10px; font: 600 26px/1.2 var(--cuerpo); text-transform: none; color: #3b3d44; }
+.ancla { font: 800 64px/1 var(--display); text-transform: uppercase; color: var(--acento); margin-top: 44px; }
+
+/* Interfaz del visor */
+#barra { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--acento); width: 0; transition: width .6s var(--ease); z-index: 5; }
+#contador { position: fixed; right: 22px; bottom: 14px; font: 600 15px/1 var(--display); letter-spacing: .12em; color: #6c707b; z-index: 5; }
+#ayuda { position: fixed; left: 22px; bottom: 14px; font-size: 14px; color: #6c707b; z-index: 5; transition: opacity .6s; }
+.notas { display: none; }
+#capaNotas { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(1100px, 92vw); max-height: 40vh; overflow: auto; background: rgba(20,21,25,.86); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,.1); border-radius: 22px; padding: 22px 28px; font-size: 20px; line-height: 1.5; z-index: 6; display: none; }
+#capaNotas.visible { display: block; }
+#capaNotas b { color: var(--acento); font-family: var(--display); letter-spacing: .08em; text-transform: uppercase; font-size: 16px; display: block; margin-bottom: 6px; }
+
+/* Vista de presentador (tecla P) */
+body.presentador { overflow: auto; background: #111; padding: 32px; }
+body.presentador #escenario, body.presentador #barra, body.presentador #contador, body.presentador #ayuda { display: none; }
+#presentador { display: none; }
+body.presentador #presentador { display: grid; grid-template-columns: 1fr 320px; gap: 30px; font-size: 26px; line-height: 1.5; }
+#presentador h3 { font: 800 44px/1 var(--display); text-transform: uppercase; color: var(--acento); margin-bottom: 18px; }
+#presentador .tiempo { font: 800 110px/1 var(--display); font-variant-numeric: tabular-nums; }
+#presentador .meta { color: var(--suave); font-size: 20px; }
+#presentador button { margin-top: 14px; padding: 12px 18px; border-radius: 12px; background: var(--panel-2); width: 100%; }
+#presentador button:active { transform: scale(.97); }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .r { transform: none !important; filter: none !important; transition: opacity .3s ease !important; transition-delay: 0s !important; }
+  .kpi .flecha path { stroke-dashoffset: 0; transition: none; }
+}
+/* Modo exportación: estado final sin animaciones (?estatico) */
+.estatico .slide, .estatico .r, .estatico .kpi .flecha path { transition: none !important; }
+.estatico #ayuda, .estatico #contador, .estatico #barra { display: none; }
+</style>
+</head>
+<body>
+<div id="escenario">
+
+  <!-- 0 · PORTADA -->
+  <section class="slide portada" data-titulo="Portada" data-seg="10">
+    <div class="cinta" style="top:0"></div>
+    <div class="marcador r" style="--i:0">Logo</div>
+    <h1 class="wordmark r" style="--i:1">Gimnast<b>IA</b></h1>
+    <p class="lead r" style="--i:2">IA que entrena a tus socios y hace crecer tu gimnasio</p>
+    <p class="pie r" style="--i:3">AI Boost · Comunidad de Madrid</p>
+    <aside class="notas">Hola, somos GimnastIA. En los próximos tres minutos os contamos cómo una pyme muy concreta, el gimnasio de barrio, puede usar inteligencia artificial para ganar socios y no perderlos.</aside>
+  </section>
+
+  <!-- 1 · PROBLEMA -->
+  <section class="slide problema" data-titulo="El problema" data-seg="30" style="--brillo: var(--rojo)">
+    <p class="eyebrow r" style="--i:0">El problema</p>
+    <h2 class="r" style="--i:1">Cada vez hay más competencia, y que un cliente <em>se quede</em> importa tanto como que <em>se inscriba</em>.</h2>
+    <div class="datos">
+      <div class="dato r" style="--i:2; --c: var(--rojo)"><div class="num"><span data-cuenta="50">50</span>%</div><p>de quienes no van al gimnasio dice que ir le da miedo<sup>1</sup></p></div>
+      <div class="dato r" style="--i:3; --c: var(--azul)"><div class="num"><span data-cuenta="7">7</span> de 10</div><p>mujeres en España se sienten intimidadas en el gimnasio<sup>2</sup></p></div>
+      <div class="dato r" style="--i:4; --c: var(--acento)"><div class="num" data-cuenta="5806">5.806</div><p>gimnasios en España compitiendo por los mismos clientes<sup>3</sup></p></div>
+    </div>
+    <p class="fuente">1 PureGym, encuesta Censuswide a 1.000 no socios, R. Unido, 2019. · 2 Planet Fitness, «Los españoles y el gimnasio». · 3 España Activa y Deloitte, I Informe Anual del Sector del Fitness en España, 2025.</p>
+    <aside class="notas">El gimnasio tiene dos frentes. Captar: la mitad de quienes no van dice que le da miedo ir, y en España siete de cada diez mujeres se sienten intimidadas. Y retener: con casi 5.800 centros, el que se apunta y no avanza se va a otro o lo deja. El abandono se concentra al principio: según el estudio, entre uno de cada cinco y casi la mitad de las altas se van en los primeros 90 días. Captar y retener pesan lo mismo.</aside>
+  </section>
+
+  <!-- 2 · SOLUCIÓN -->
+  <section class="slide solucion" data-titulo="La solución" data-seg="35">
+    <div class="dos">
+      <div>
+        <p class="eyebrow r" style="--i:0">La solución</p>
+        <h2 class="r" style="--i:1">Un entrenador personal con IA, con <em>la marca de tu gimnasio</em>.</h2>
+        <p class="clave r" style="--i:2">Sin miedo a hacer el ridículo ni vergüenza de preguntar: el socio aprende y avanza sin exponerse, con la confianza de la marca de su gimnasio.</p>
+        <ul class="bullets">
+          <li class="r" style="--i:3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11l1 1 2-2M9 16l1 1 2-2M14 11h2M14 16h2"/></svg>Rutina adaptada a cada día (sueño, tiempo, energía)</li>
+          <li class="r" style="--i:4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></svg>Vídeos y alternativas para usar cada máquina</li>
+          <li class="r" style="--i:5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c1-4 4-5.5 7-5.5s6 1.5 7 5.5M16 8h6M19 5l3 3-3 3"/></svg>Escala a un entrenador humano cuando hace falta</li>
+        </ul>
+      </div>
+      <div class="telefonos">
+        <div class="telefono t1 r" style="--i:2"><img src="img/inicio.jpg" alt="Inicio de la app: entreno de hoy con la máquina en 3D"></div>
+        <div class="telefono t2 r" style="--i:3"><img src="img/coach-fisio.jpg" alt="Coach: ante una molestia, deriva a fisioterapia"></div>
+      </div>
+    </div>
+    <aside class="notas">GimnastIA es un entrenador personal con IA que el gimnasio ofrece con su propia marca. Conoce sus máquinas y su sala, resuelve dudas de entrenamiento, nutrición y salud, y cuando algo no le toca, como una molestia, deriva a un profesional. La clave: el socio novato aprende sin pasar vergüenza, y confía porque detrás está su gimnasio, no una IA genérica. Parece una app para el socio; en realidad es una herramienta para que el gimnasio facture más.</aside>
+  </section>
+
+  <!-- 3 · NEGOCIO DEL GIMNASIO -->
+  <section class="slide" data-titulo="¿Cómo ayuda al negocio?" data-seg="25" style="--brillo: var(--verde)">
+    <p class="eyebrow r" style="--i:0">¿Cómo ayuda al gimnasio?</p>
+    <h2 class="r" style="--i:1">Más altas, menos bajas, <em>más facturación</em>.</h2>
+    <div class="kpis">
+      <div class="kpi r" style="--i:2; --c: var(--azul)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Captación</h3><p>Convierte en socio a quien duda por falta de experiencia.</p></div>
+      <div class="kpi r" style="--i:3; --c: var(--verde)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Más LTV</h3><p>Evita la fuga de quien se estanca o no sale de la inexperiencia.</p></div>
+      <div class="kpi r" style="--i:4; --c: var(--acento)"><svg class="flecha" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M50 88V14M20 42l30-30 30 30"/></svg><h3>Facturación</h3><p>La consecuencia de las dos anteriores.</p></div>
+    </div>
+    <div class="franja r" style="--i:5"><span class="grande">3 meses gratis</span><span>Para socios actuales y nuevas altas. Desde el 4.º mes, quien quiera seguir paga un <span class="x">+[X] %</span> fijado por el gimnasio.</span></div>
+    <aside class="notas">Para el gimnasio son tres palancas. Capta al que dudaba por no saber por dónde empezar. Retiene al que se iba por estancarse, así que cada socio deja más dinero a lo largo del tiempo. Y las dos juntas suben la facturación. Lo ofrece gratis tres meses, justo la fase crítica en la que el novato abandona. A partir del cuarto mes, quien quiera mantenerlo paga un pequeño extra que decide el propio gimnasio.</aside>
+  </section>
+
+  <!-- 4 · MODELO DE NEGOCIO -->
+  <section class="slide" data-titulo="Nuestro modelo de negocio" data-seg="20">
+    <p class="eyebrow r" style="--i:0">Nuestro modelo de negocio</p>
+    <h2 class="r" style="--i:1">Nuestro cliente es <em>el gimnasio</em>.</h2>
+    <div class="bloques">
+      <div class="bloque r" style="--i:2"><p class="tag">Pago único</p><h3>Set-up inicial</h3><p>Implantación, personalización con su marca e integración con su sala y sus máquinas.</p></div>
+      <div class="bloque recurrente r" style="--i:3"><p class="tag">Recurrente</p><h3>Fee mensual</h3><p>Mantenimiento del servicio, mejoras continuas y resolución de incidencias.</p></div>
+    </div>
+    <div class="nota">
+      <div class="r" style="--i:4"><strong>Tarifa a convenir</strong> según el tamaño del club y el volumen de socios.</div>
+      <div class="r" style="--i:5"><strong>Coste por socio mínimo</strong> (IA e infraestructura): margen alto y retorno claro para el gimnasio.</div>
+    </div>
+    <aside class="notas">Nuestro cliente es el gimnasio, no el socio. Cobramos una implantación inicial, donde lo personalizamos con su marca, su sala y sus máquinas, y una cuota mensual por mantenimiento y mejoras. No damos precio de catálogo: depende del tamaño del club. Y la cuenta es sencilla: con que ayudemos a salvar o captar un puñado de socios al mes, ya cubre lo que nos paga; el resto es beneficio para él.</aside>
+  </section>
+
+  <!-- 5 · VIABILIDAD Y SEGURIDAD -->
+  <section class="slide" data-titulo="Viable y seguro" data-seg="15" style="--brillo: var(--azul)">
+    <p class="eyebrow r" style="--i:0">Viable y seguro</p>
+    <h2 class="r" style="--i:1">Ya funciona. <em>Y cuida los datos.</em></h2>
+    <div class="rejilla">
+      <div class="pieza r" style="--i:2; --c: var(--acento)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></svg><div><h3>Solo su gimnasio</h3><p>La IA elige entre las máquinas y ejercicios de ese centro, y el código lo valida.</p></div></div>
+      <div class="pieza r" style="--i:3; --c: var(--verde)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2 2 4-4"/></svg><div><h3>Con límites</h3><p>Sin dietas extremas. Menores, embarazo o condiciones médicas: se deriva a un profesional.</p></div></div>
+      <div class="pieza r" style="--i:4; --c: var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM12 9.5v4M8.5 11.5h7M12 13.5 9.5 17M12 13.5l2.5 3.5"/></svg><div><h3>El vídeo no sale del móvil</h3><p>La técnica con cámara se analiza en el propio dispositivo.</p></div></div>
+      <div class="pieza r" style="--i:5; --c: var(--rojo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><div><h3>Salud en el dispositivo</h3><p>A la IA no llegan ni el nombre ni los datos médicos. Si falla, responde un motor local.</p></div></div>
+    </div>
+    <p class="fuente">Prototipo desplegado: gymmate-tau.vercel.app · IA: Claude (Anthropic) · Pose: MediaPipe en el navegador.</p>
+    <aside class="notas">No es una maqueta: está desplegado y lo podéis abrir ahora. La IA solo puede recomendar máquinas que existen en ese gimnasio, y el código lo comprueba. En nutrición hay límites: nada de dietas extremas, y si es menor, está embarazada o tiene una condición médica, no da cifras y deriva a un profesional. El vídeo de la cámara no sale del móvil, y los datos de salud se quedan en el dispositivo.</aside>
+  </section>
+
+  <!-- 6 · DEMO -->
+  <section class="slide demo" data-titulo="Así funciona" data-seg="30">
+    <p class="eyebrow r" style="--i:0">Demo</p>
+    <h2 class="r" style="--i:1">Así funciona</h2>
+    <div class="marco r" style="--i:2">
+      <video src="demo.mp4" playsinline muted preload="metadata" onerror="this.remove()" onloadeddata="this.nextElementSibling.remove()"></video>
+      <div class="marcador">Insertar vídeo demo · 30 s</div>
+    </div>
+    <aside class="notas">[Vídeo de 30 segundos] Inicio con el entreno de hoy y la máquina en 3D. Preguntamos al coach «me molesta la rodilla en la sentadilla»: deja el ejercicio, propone alternativas que no cargan la rodilla y ofrece cita con fisio. «¿Dónde está?» nos lleva por el mapa 3D del gimnasio. Y la cámara cuenta repeticiones y corrige la técnica en directo.</aside>
+  </section>
+
+  <!-- 7 · CIERRE -->
+  <section class="slide cierre" data-titulo="Cierre" data-seg="15">
+    <div class="cinta" style="bottom:0"></div>
+    <p class="eyebrow r" style="--i:0">Gracias</p>
+    <h2 class="r" style="--i:1">Probad nuestro <em>MVP</em>.</h2>
+    <p class="lead r" style="--i:2">Se lo ofrecemos a la Comunidad de Madrid como agradecimiento por patrocinar este hackathon.</p>
+    <p class="ancla r" style="--i:3">Que ningún socio abandone por no saber empezar.</p>
+    <div class="firma">
+      <div class="logo r" style="--i:4"><div class="marcador">Logo</div><span class="wordmark">Gimnast<b>IA</b></span></div>
+      <div class="qr r" style="--i:5"><svg height="300" width="300" viewBox="0 0 25 25" role="img"><title>QR del prototipo</title><path fill="transparent" d="M0,0 h25v25H0z" shape-rendering="crispEdges"></path><path fill="#0e0f11" d="M0 0h7v1H0zM8 0h1v1H8zM10 0h2v1H10zM13 0h4v1H13zM18,0 h7v1H18zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM12 1h3v1H12zM18 1h1v1H18zM24,1 h1v1H24zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h4v1H8zM14 2h2v1H14zM18 2h1v1H18zM20 2h3v1H20zM24,2 h1v1H24zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h8v1H8zM18 3h1v1H18zM20 3h3v1H20zM24,3 h1v1H24zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM11 4h1v1H11zM13 4h1v1H13zM15 4h2v1H15zM18 4h1v1H18zM20 4h3v1H20zM24,4 h1v1H24zM0 5h1v1H0zM6 5h1v1H6zM8 5h3v1H8zM13 5h1v1H13zM16 5h1v1H16zM18 5h1v1H18zM24,5 h1v1H24zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18,6 h7v1H18zM10 7h2v1H10zM14 7h2v1H14zM0 8h2v1H0zM4 8h3v1H4zM10 8h1v1H10zM12 8h1v1H12zM14 8h2v1H14zM19 8h1v1H19zM21,8 h4v1H21zM0 9h3v1H0zM5 9h1v1H5zM7 9h2v1H7zM11 9h1v1H11zM14 9h2v1H14zM17 9h1v1H17zM20 9h2v1H20zM23 9h1v1H23zM1 10h2v1H1zM5 10h7v1H5zM13 10h3v1H13zM17 10h6v1H17zM0 11h3v1H0zM4 11h2v1H4zM8 11h2v1H8zM12 11h1v1H12zM15 11h1v1H15zM19 11h1v1H19zM22 11h2v1H22zM2 12h1v1H2zM6 12h1v1H6zM11 12h2v1H11zM17 12h3v1H17zM21,12 h4v1H21zM0 13h3v1H0zM5 13h1v1H5zM8 13h6v1H8zM15 13h2v1H15zM20 13h1v1H20zM23 13h1v1H23zM2 14h3v1H2zM6 14h2v1H6zM9 14h3v1H9zM13 14h4v1H13zM18 14h5v1H18zM2 15h1v1H2zM4 15h1v1H4zM11 15h2v1H11zM15 15h1v1H15zM19 15h2v1H19zM22 15h2v1H22zM0 16h4v1H0zM6 16h1v1H6zM11 16h2v1H11zM16 16h7v1H16zM8 17h1v1H8zM10 17h2v1H10zM13 17h4v1H13zM20 17h1v1H20zM0 18h7v1H0zM9 18h4v1H9zM14 18h1v1H14zM16 18h1v1H16zM18 18h1v1H18zM20 18h1v1H20zM0 19h1v1H0zM6 19h1v1H6zM8 19h1v1H8zM10 19h3v1H10zM14 19h1v1H14zM16 19h1v1H16zM20,19 h5v1H20zM0 20h1v1H0zM2 20h3v1H2zM6 20h1v1H6zM8 20h1v1H8zM12 20h1v1H12zM16 20h8v1H16zM0 21h1v1H0zM2 21h3v1H2zM6 21h1v1H6zM10 21h2v1H10zM13 21h1v1H13zM15 21h1v1H15zM17 21h3v1H17zM22,21 h3v1H22zM0 22h1v1H0zM2 22h3v1H2zM6 22h1v1H6zM10 22h4v1H10zM15 22h4v1H15zM21 22h1v1H21zM23 22h1v1H23zM0 23h1v1H0zM6 23h1v1H6zM8 23h3v1H8zM15 23h1v1H15zM18 23h6v1H18zM0 24h7v1H0zM8 24h1v1H8zM12 24h1v1H12zM15 24h1v1H15zM17 24h2v1H17zM22,24 h3v1H22z" shape-rendering="crispEdges"></path></svg><p>Pruébalo ya<small>gymmate-tau.vercel.app</small></p></div>
+    </div>
+    <aside class="notas">Gracias. Ofrecemos a la Comunidad de Madrid probar nuestro MVP, en agradecimiento por patrocinar este hackathon. El código QR lleva a la app. Que ningún socio abandone por no saber empezar.</aside>
+  </section>
+
+</div>
+
+<div id="barra"></div>
+<div id="contador"></div>
+<div id="ayuda">← → para avanzar · N notas · P presentador · F pantalla completa</div>
+<div id="capaNotas" aria-live="polite"></div>
+<div id="presentador">
+  <div><h3 id="pTitulo"></h3><p id="pNotas"></p></div>
+  <div><p class="meta">Tiempo</p><p class="tiempo" id="pTiempo">0:00</p><p class="meta" id="pObjetivo"></p><p class="meta" id="pSiguiente" style="margin-top:20px"></p>
+    <button id="pAnt">← Anterior</button><button id="pSig">Siguiente →</button><button id="pReloj">Reiniciar tiempo</button></div>
+</div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const params = new URLSearchParams(location.search);
+const estatico = params.has("estatico");
+const presentador = params.has("presentador");
+const canal = "BroadcastChannel" in window ? new BroadcastChannel("pitch-gimnastia") : null;
+let actual = 0;
+
+if (estatico) document.documentElement.classList.add("estatico");
+if (presentador) document.body.classList.add("presentador");
+
+function escalar() { document.documentElement.style.setProperty("--k", Math.min(innerWidth / 1920, innerHeight / 1080)); }
+addEventListener("resize", escalar); escalar();
+
+const fmt = { format: (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") }; // Intl no agrupa los números de 4 cifras en español
+function contar(slide) {
+  for (const el of slide.querySelectorAll("[data-cuenta]")) {
+    const fin = +el.dataset.cuenta;
+    if (estatico || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt.format(fin); continue; }
+    const t0 = performance.now() + 450, dur = 1500;
+    const paso = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
+      el.textContent = fmt.format(Math.round(fin * (1 - Math.pow(2, -10 * k)) / (1 - Math.pow(2, -10))));
+      if (k < 1 && slide.classList.contains("activa")) requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+}
+
+function ir(i, avisar = true) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, n) => { s.classList.toggle("activa", n === i); s.classList.toggle("pasada", n < i); });
+  if (i !== actual || !slides[i].dataset.visto) contar(slides[i]);
+  slides[i].dataset.visto = 1;
+  for (const v of document.querySelectorAll("video")) v.closest(".activa") ? v.play().catch(() => {}) : v.pause();
+  actual = i;
+  history.replaceState(null, "", `${location.search}#${i + 1}`);
+  document.getElementById("barra").style.width = `${((i + 1) / slides.length) * 100}%`;
+  document.getElementById("contador").textContent = `${i + 1} / ${slides.length}`;
+  const notas = slides[i].querySelector(".notas")?.textContent ?? "";
+  document.getElementById("capaNotas").innerHTML = `<b>${slides[i].dataset.titulo} · ${slides[i].dataset.seg} s</b>${notas}`;
+  document.getElementById("pTitulo").textContent = `${i + 1}. ${slides[i].dataset.titulo}`;
+  document.getElementById("pNotas").textContent = notas;
+  document.getElementById("pObjetivo").textContent = `Objetivo de esta diapositiva: ${slides[i].dataset.seg} s`;
+  document.getElementById("pSiguiente").textContent = slides[i + 1] ? `Siguiente: ${slides[i + 1].dataset.titulo}` : "Última diapositiva";
+  if (avisar) canal?.postMessage(i);
+}
+canal && (canal.onmessage = (e) => ir(e.data, false));
+
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); ir(actual + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); ir(actual - 1); }
+  else if (k === "Home") ir(0);
+  else if (k === "End") ir(slides.length - 1);
+  else if (k === "n" || k === "N") document.getElementById("capaNotas").classList.toggle("visible");
+  else if (k === "p" || k === "P") window.open(`?presentador#${actual + 1}`, "presentador", "width=1100,height=700");
+  else if (k === "f" || k === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+});
+document.getElementById("escenario").addEventListener("click", (e) => {
+  if (e.target.closest("video, a, button")) return;
+  ir(actual + (e.clientX < innerWidth / 3 ? -1 : 1));
+});
+let x0 = null;
+addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 40) ir(actual + (dx < 0 ? 1 : -1));
+});
+setTimeout(() => (document.getElementById("ayuda").style.opacity = 0), 5000);
+
+// Cronómetro del presentador
+let inicio = Date.now();
+document.getElementById("pAnt").onclick = () => ir(actual - 1);
+document.getElementById("pSig").onclick = () => ir(actual + 1);
+document.getElementById("pReloj").onclick = () => (inicio = Date.now());
+if (presentador) setInterval(() => {
+  const s = Math.floor((Date.now() - inicio) / 1000);
+  const t = document.getElementById("pTiempo");
+  t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  t.style.color = s > 180 ? "var(--rojo)" : "";
+}, 500);
+
+ir((parseInt(location.hash.slice(1)) || 1) - 1, false);
+</script>
+</body>
+</html>

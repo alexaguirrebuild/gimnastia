@@ -1,0 +1,12 @@
+{
+  "name": "gimnastia-pitch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "exportar": "node exportar.mjs"
+  },
+  "devDependencies": {
+    "jszip": "^3.10.2",
+    "pptxgenjs": "^4.0.1"
+  }
+}
