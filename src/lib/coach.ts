@@ -15,7 +15,7 @@ export interface RespuestaCoach {
 }
 
 export const EQUIPO = {
-  entrenador: { nombre: "Dani Ortega", rol: "Entrenador de sala", oferta: "Revisión de técnica · 30 min", nota: "Incluida en tu cuota este mes", huecos: ["Hoy 18:30", "Mañana 10:00", "Jue 19:15"] },
+  entrenador: { nombre: "David Ortega", rol: "Entrenador de sala", oferta: "Revisión de técnica · 30 min", nota: "Incluida en tu cuota este mes", huecos: ["Hoy 18:30", "Mañana 10:00", "Jue 19:15"] },
   fisio: { nombre: "Clínica colaboradora", rol: "Fisioterapia (centro sanitario autorizado)", oferta: "Valoración · 45 min", nota: "Precio de socio", huecos: ["Mañana 12:00", "Vie 17:00", "Lun 09:30"] },
 } as const;
 
@@ -80,7 +80,7 @@ export function responderLocal(pregunta: string, user: User, plan: Plan | null, 
 
   if (medico) {
     r.derivar = "entrenador";
-    frases.push("Eso no te lo puedo valorar yo: si es un síntoma, primero tu médico. Para adaptar el entreno, habla con Dani en sala.");
+    frases.push("Eso no te lo puedo valorar yo: si es un síntoma, primero tu médico. Para adaptar el entreno, habla con David en sala.");
   } else if (dolor) {
     r.derivar = "fisio";
     const evitar = articulacion ?? "rodilla";
@@ -121,7 +121,7 @@ export function responderLocal(pregunta: string, user: User, plan: Plan | null, 
     r.derivar = r.derivar ?? "entrenador";
     if (!r.ejercicios.length && dia) r.ejercicios = dia.ejercicios.slice(0, 3).map(({ exerciseId, series, reps }) => ({ exerciseId, series, reps }));
     r.machineId = r.machineId ?? dia?.ejercicios.find((e) => e.machineId)?.machineId ?? null;
-    frases.push("Normal. Hoy haz solo estos tres y reserva 30 minutos con Dani: te enseña la sala y te ajusta las máquinas.");
+    frases.push("Normal. Hoy haz solo estos tres y reserva 30 minutos con David: te enseña la sala y te ajusta las máquinas.");
   }
 
   if (!frases.length || (RE_HOY.test(t) && !r.ejercicios.length)) {

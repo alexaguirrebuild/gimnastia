@@ -9,7 +9,7 @@ import type { Machine } from "@/lib/types";
 import type { Vista } from "./MapView";
 import { Piezas } from "./Maquina3D";
 
-const ACENTO = "#f2b400";
+const ACENTO = "#ff5a1f";
 
 // Texto en textura de canvas: no descarga fuentes, así que funciona sin red.
 const texturas = new Map<string, { map: THREE.CanvasTexture; ratio: number }>();

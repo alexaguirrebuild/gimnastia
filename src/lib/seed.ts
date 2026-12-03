@@ -6,7 +6,7 @@ export const gym: Gym = {
   entrada: { x: 0, z: 7.5 },
   zonas: [
     { id: "cardio", nombre: "Cardio", color: "#17a65c", x: -7, z: 4.25, ancho: 9, fondo: 6.5 },
-    { id: "funcional", nombre: "Funcional", color: "#f2b400", x: 7, z: 4.25, ancho: 9, fondo: 6.5 },
+    { id: "funcional", nombre: "Funcional", color: "#ff5a1f", x: 7, z: 4.25, ancho: 9, fondo: 6.5 },
     { id: "maquinas", nombre: "Máquinas", color: "#3b6cf0", x: -6, z: -4, ancho: 11, fondo: 7 },
     { id: "peso-libre", nombre: "Peso libre", color: "#e0321f", x: 6, z: -4, ancho: 11, fondo: 7 },
   ],

@@ -137,13 +137,13 @@ export function TarjetaDerivar({ tipo, i }: { tipo: Derivar; i: number }) {
   return (
     <section className={`entra rounded-2xl p-4 ${tipo === "fisio" ? "bg-[#14213f]" : "bg-[#2a2208]"}`} style={retardo(i)}>
       <div className="flex items-center gap-3">
-        <span className="grid size-14 shrink-0 place-items-center rounded-full border-4 font-display text-xl font-extrabold" style={{ borderColor: tipo === "fisio" ? "#3b6cf0" : "#f2b400" }}>{iniciales}</span>
+        <span className="grid size-14 shrink-0 place-items-center rounded-full border-4 font-display text-xl font-extrabold" style={{ borderColor: tipo === "fisio" ? "#3b6cf0" : "#ff5a1f" }}>{iniciales}</span>
         <div className="min-w-0"><p className="text-lg font-bold leading-tight">{q.nombre}</p><p className="text-sm text-white/75">{q.rol}</p></div>
       </div>
       <p className="titular mt-4 text-3xl">{q.oferta}</p>
       <p className="text-sm text-white/75">{q.nota}</p>
       {hecho ? (
-        <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-black/30 p-3 font-semibold"><Icon n="check" className="size-5 text-bien" />Reservado {hueco.toLowerCase()}. {tipo === "entrenador" ? "Dani ya tiene tu pregunta." : "Te llegará la confirmación de la clínica."}</p>
+        <p role="status" className="mt-4 flex items-center gap-2 rounded-xl bg-black/30 p-3 font-semibold"><Icon n="check" className="size-5 text-bien" />Reservado {hueco.toLowerCase()}. {tipo === "entrenador" ? "David ya tiene tu pregunta." : "Te llegará la confirmación de la clínica."}</p>
       ) : (
         <>
           <div className="mt-4 flex gap-2" role="radiogroup" aria-label="Elige hueco">

@@ -15,11 +15,11 @@ const RAPIDAS = ["¿Qué hago hoy?", "¿Qué como después de entrenar?", "Me mo
 const GIMNASIO: [href: string, titulo: string, detalle: string, icono: Icono, color: string][] = [
   ["/mapa", "La sala en 3D", "Encuentra cada máquina", "centro", "#3b6cf0"],
   ["/reservas", "Reservar clase", "Hoy hay 5 clases", "reserva", "#17a65c"],
-  ["/plan", "Mi plan", "Hecho con las máquinas de aquí", "plan", "#f2b400"],
+  ["/plan", "Mi plan", "Hecho con las máquinas de aquí", "plan", "#ff5a1f"],
   ["/nutricion", "Nutrición", "Menú del día y la compra", "nutricion", "#e0321f"],
   ["/tecnica", "Técnica con cámara", "Te corrige la sentadilla en vivo", "camara", "#3b6cf0"],
   ["/entrenamientos", "Ejercicios", "Cómo se hace cada uno", "pesas", "#17a65c"],
-  ["/entrenamientos?casa=1", "En casa", "Sin máquinas", "casa", "#f2b400"],
+  ["/entrenamientos?casa=1", "En casa", "Sin máquinas", "casa", "#ff5a1f"],
   ["/salud", "Salud y reloj", "Pasos, pulso y sueño", "salud", "#e0321f"],
 ];
 
@@ -77,7 +77,7 @@ export function Panel() {
         <section aria-label="Mensaje de tu entrenador" className="entra mt-5 flex gap-3 rounded-2xl bg-[#2a2208] p-4" style={{ animationDelay: "240ms" }}>
           <span className="grid size-12 shrink-0 place-items-center rounded-full border-4 border-acento font-display text-lg font-extrabold">DO</span>
           <div>
-            <p className="text-sm font-semibold text-white/75">Dani, tu entrenador</p>
+            <p className="text-sm font-semibold text-white/75">David, tu entrenador</p>
             <p className="mt-0.5 leading-snug">«{user.nombre}, el jueves a las 19:15 te reviso la sentadilla. Si algo te molesta antes, pregúntale al coach y me llega.»</p>
           </div>
         </section>
