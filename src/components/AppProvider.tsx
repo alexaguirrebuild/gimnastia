@@ -24,7 +24,7 @@ interface Datos {
   planes: Record<string, Plan>; sesiones: Record<string, Sesion>; salud: Record<string, Salud>; reservas: Record<string, string[]>;
   logs: WorkoutLog[]; referencias: Dataset;
 }
-const CLAVE = "gymmate-v2";
+const CLAVE = "gymmate-v2"; // no renombrar: los socios perderían lo guardado
 const inicial = (): Datos => ({
   userId: "lucia", users: demoUsers, premium: false, planes: Object.fromEntries(demoUsers.map((u) => [u.id, planLocal(u)])),
   sesiones: {}, salud: {}, reservas: {}, logs: [], referencias: VACIO,

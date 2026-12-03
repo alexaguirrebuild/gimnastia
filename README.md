@@ -1,4 +1,4 @@
-# Grupo-5-GYM: GymMate
+# GimnastIA
 
 Prototipo de app para gimnasios: panel del socio, funciones Premium con IA y recorrido 3D de la sala para la web del gimnasio.
 

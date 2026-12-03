@@ -40,7 +40,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# GymMate
+# GimnastIA
 
 /public/wasm/
 /public/models/

@@ -3,7 +3,7 @@ import { AppProvider } from "@/components/AppProvider";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "GymMate", description: "La app de tu gimnasio." };
+export const metadata: Metadata = { title: "GimnastIA", description: "La app de tu gimnasio." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
