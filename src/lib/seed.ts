@@ -5,10 +5,10 @@ export const gym: Gym = {
   id: "gym-centro", nombre: "Gimnasio Centro", ancho: 24, fondo: 16,
   entrada: { x: 0, z: 7.5 },
   zonas: [
-    { id: "cardio", nombre: "Cardio", color: "#3f7fd6", x: -7, z: 4.25, ancho: 9, fondo: 6.5 },
-    { id: "funcional", nombre: "Funcional", color: "#c98a1b", x: 7, z: 4.25, ancho: 9, fondo: 6.5 },
-    { id: "maquinas", nombre: "Máquinas", color: "#8b5fd1", x: -6, z: -4, ancho: 11, fondo: 7 },
-    { id: "peso-libre", nombre: "Peso libre", color: "#1f9c9c", x: 6, z: -4, ancho: 11, fondo: 7 },
+    { id: "cardio", nombre: "Cardio", color: "#17a65c", x: -7, z: 4.25, ancho: 9, fondo: 6.5 },
+    { id: "funcional", nombre: "Funcional", color: "#f2b400", x: 7, z: 4.25, ancho: 9, fondo: 6.5 },
+    { id: "maquinas", nombre: "Máquinas", color: "#3b6cf0", x: -6, z: -4, ancho: 11, fondo: 7 },
+    { id: "peso-libre", nombre: "Peso libre", color: "#e0321f", x: 6, z: -4, ancho: 11, fondo: 7 },
   ],
 };
 

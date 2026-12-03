@@ -1,38 +1,48 @@
 @import "tailwindcss";
 
+/* Mundo: suelo de caucho de la sala + colores de los discos olímpicos (25 rojo, 20 azul, 15 amarillo, 10 verde).
+   El amarillo hace de cinta de suelo: marca la acción principal. */
 @theme {
-  --color-suelo: #000000;
-  --color-panel: #161619;
-  --color-panel-2: #232328;
-  --color-linea: #3a3a42;
-  --color-texto: #f3f1ea;
-  --color-suave: #a9adb8;
-  --color-acento: #ff5a1f;
+  --color-suelo: #0e0f11;
+  --color-panel: #18191d;
+  --color-panel-2: #23242a;
+  --color-linea: #34363e;
+  --color-texto: #f2f0ea;
+  --color-suave: #a7abb6;
+  --color-acento: #f2b400;
+  --color-rojo: #e0321f;
+  --color-azul: #3b6cf0;
+  --color-verde: #17a65c;
   --color-bien: #35c46b;
   --color-mal: #ff5a4f;
+  --font-display: var(--font-barlow-c), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
   --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html { color-scheme: dark; }
 body {
-  background: var(--color-suelo);
+  background-color: var(--color-suelo);
+  /* granulado del caucho: ruido fino, casi invisible, para que el negro no sea plano */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color: var(--color-texto);
-  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
-h1, h2 { letter-spacing: -0.025em; text-wrap: balance; }
+h1, h2 { text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--color-acento); outline-offset: 2px; }
 
+@utility titular { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.01em]; }
 @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-center font-bold transition-transform duration-150 ease-salida active:scale-[0.97] disabled:opacity-50; }
-@utility btn-1 { @apply btn bg-acento text-suelo; }
+@utility btn-1 { @apply btn bg-acento text-suelo shadow-[0_6px_18px_-8px_rgba(242,180,0,0.55)]; }
 @utility btn-2 { @apply btn border border-linea bg-panel-2; }
-@utility card { @apply rounded-2xl bg-panel p-4; }
+@utility card { @apply rounded-2xl bg-panel p-4 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.9)]; }
 @utility campo { @apply min-h-12 w-full rounded-xl border border-linea bg-panel-2 px-3 py-2 text-base; }
 @utility chip { @apply inline-flex min-h-11 cursor-pointer items-center rounded-full border border-linea px-4 text-sm font-semibold transition-colors; }
 @utility chip-on { @apply chip border-acento bg-acento text-suelo; }
-@utility entra { animation: entra 220ms var(--ease-salida) both; }
+@utility entra { animation: entra 320ms var(--ease-salida) both; }
 
-@keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+@keyframes entra { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) {
   .entra { animation: none; }
   .animate-pulse, .animate-spin { animation: none; }

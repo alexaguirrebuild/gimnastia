@@ -1,61 +1,100 @@
 "use client";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
-import { ANIMACIONES } from "@/lib/figura";
-import { gym } from "@/lib/seed";
+import { exerciseById, gym, machineById } from "@/lib/seed";
 import { useApp } from "./AppProvider";
-import { Icon } from "./icons";
+import { Icon, type Icono } from "./icons";
 import { Cabecera } from "./Nav";
-import { IA, NORMALES, type Seccion } from "./secciones";
-import { Silueta } from "./Silueta";
 
-function Banner({ premium }: { premium: boolean }) {
-  const [i, setI] = useState(0);
-  const slides = [
-    premium
-      ? { t: "Premium activo", d: "Tu entreno guiado de hoy te espera.", cta: "Entrenar", href: "/hoy", fondo: "from-[#7a1f00] to-[#ff5a1f]", id: "press-hombro" }
-      : { t: "Entrena con IA", d: "Plan, nutrición y técnica a tu medida.", cta: "Activar Premium", href: "/configuracion", fondo: "from-[#7a1f00] to-[#ff5a1f]", id: "press-hombro" },
-    { t: "Entra sin moverte", d: `Recorre ${gym.nombre} en 3D.`, cta: "Ver el gimnasio", href: "/mapa", fondo: "from-[#062f3d] to-[#1687a8]", id: "remo-trx" },
-  ];
-  return (
-    <section aria-label="Destacados">
-      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 [scrollbar-width:none]" onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-        {slides.map((s) => (
-          <Link key={s.t} href={s.href} className={`relative flex aspect-[16/9] w-full shrink-0 snap-center flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-r ${s.fondo} p-5`}>
-            <Silueta postura={ANIMACIONES[s.id].b} className="absolute -right-2 -bottom-6 h-[112%] max-w-[55%] text-black opacity-35" />
-            <span className="relative max-w-[65%]"><span className="block text-2xl leading-tight font-extrabold text-white">{s.t}</span><span className="mt-1 block text-white/90">{s.d}</span></span>
-            <span className="relative self-start rounded-full bg-black px-5 py-2 font-semibold text-white">{s.cta}</span>
-          </Link>
-        ))}
-      </div>
-      <div className="mt-2.5 flex justify-center gap-3" aria-hidden>{slides.map((s, n) => <span key={s.t} className={`size-2 rounded-full transition-colors ${n === i ? "bg-texto" : "bg-linea"}`} />)}</div>
-    </section>
-  );
-}
+const Vitrina = dynamic(() => import("./MaquinaVitrina"), { ssr: false, loading: () => <div className="size-full animate-pulse bg-panel-2" /> });
 
-function Tile({ s, bloqueada, der, ancho }: { s: Seccion; bloqueada: boolean; der: boolean; ancho?: boolean }) {
-  const [id, f] = s.figura;
-  return (
-    <Link href={s.href} aria-label={bloqueada ? `${s.titulo} (Premium, bloqueado)` : s.titulo} className={`relative flex flex-col ${ancho ? "col-span-2 aspect-[8/3]" : "aspect-[4/3]"} justify-end overflow-hidden rounded-2xl transition-transform duration-150 ease-salida active:scale-[0.97] ${der ? "border-l-[6px]" : "border-r-[6px]"} ${bloqueada ? "border-linea bg-[#1b1b1e] text-[#8f8f98]" : "border-acento bg-gradient-to-b from-[#3b3d45] to-[#141417] text-white"}`}>
-      <Silueta postura={ANIMACIONES[id][f]} className={`absolute inset-x-3 top-2 mx-auto h-[92%] max-w-[85%] text-white ${bloqueada ? "opacity-5" : "opacity-15"}`} />
-      <Icon n={bloqueada ? "candado" : s.icono} className="relative mx-auto mb-1 size-13" />
-      <span className="relative px-3.5 pb-3 text-lg leading-tight font-semibold">{s.titulo}</span>
-    </Link>
-  );
-}
+// Demo: semana del socio dentro de sus 12 primeras (los 3 meses en los que se decide si se queda).
+const SEMANA: Record<string, number> = { lucia: 3, marcos: 9 };
+const RAPIDAS = ["¿Qué hago hoy?", "¿Qué como después de entrenar?", "Me molesta la rodilla en la sentadilla"];
+
+const GIMNASIO: [href: string, titulo: string, detalle: string, icono: Icono, color: string][] = [
+  ["/mapa", "La sala en 3D", "Encuentra cada máquina", "centro", "#3b6cf0"],
+  ["/reservas", "Reservar clase", "Hoy hay 5 clases", "reserva", "#17a65c"],
+  ["/plan", "Mi plan", "Hecho con las máquinas de aquí", "plan", "#f2b400"],
+  ["/nutricion", "Nutrición", "Menú del día y la compra", "nutricion", "#e0321f"],
+  ["/tecnica", "Técnica con cámara", "Te corrige la sentadilla en vivo", "camara", "#3b6cf0"],
+  ["/entrenamientos", "Ejercicios", "Cómo se hace cada uno", "pesas", "#17a65c"],
+  ["/entrenamientos?casa=1", "En casa", "Sin máquinas", "casa", "#f2b400"],
+  ["/salud", "Salud y reloj", "Pasos, pulso y sueño", "salud", "#e0321f"],
+];
 
 export function Panel() {
-  const premium = useApp()?.d.premium ?? false;
+  const app = useApp();
+  if (!app) return <><Cabecera titulo={gym.nombre} /><main className="mx-auto max-w-lg px-4"><div className="mt-4 h-96 animate-pulse rounded-3xl bg-panel" /></main></>;
+  const { user, plan, sesion } = app;
+  const semana = SEMANA[user.id] ?? 1;
+  const dia = plan?.dias[Math.min(sesion.dia, plan.dias.length - 1)];
+  const conMaquina = dia?.ejercicios.map((e) => e.machineId && machineById.get(e.machineId)).filter((m) => !!m) ?? [];
+  const maquina = conMaquina.find((m) => m.tipo !== "mancuernas") ?? conMaquina[0] ?? machineById.get("prensa")!;
+  const primero = dia?.ejercicios.find((e) => e.machineId === maquina.id);
+  const zona = gym.zonas.find((z) => z.id === maquina.zona)!;
+
   return (
     <>
-      <Cabecera titulo="Inicio" />
-      <main className="mx-auto max-w-lg space-y-6 px-4 pb-28">
-        <h1 className="sr-only">{gym.nombre}</h1>
-        <Banner premium={premium} />
-        <section aria-label="Servicios del gimnasio" className="grid grid-cols-2 gap-3.5">{NORMALES.map((s, i) => <Tile key={s.href} s={s} bloqueada={false} der={i % 2 === 1} />)}</section>
-        <section>
-          <h2 className="mb-3 flex items-center justify-between text-xl font-bold">Premium con IA{!premium && <Link href="/configuracion" className="rounded-full border border-linea px-3 py-1.5 text-sm font-semibold text-suave">Activar</Link>}</h2>
-          <div className="grid grid-cols-2 gap-3.5">{IA.map((s, i) => <Tile key={s.href} s={s} bloqueada={!premium} der={i % 2 === 1} ancho={i === IA.length - 1 && i % 2 === 0} />)}</div>
+      <Cabecera titulo={gym.nombre} />
+      <main className="mx-auto max-w-lg px-4 pb-32">
+        <h1 className="titular entra pt-3 text-6xl">Hola, {user.nombre}</h1>
+
+        <section aria-label="Tus primeras 12 semanas" className="entra mt-3" style={{ animationDelay: "60ms" }}>
+          <p className="flex items-baseline justify-between text-sm font-semibold text-suave"><span>Semana <span className="font-display text-xl font-extrabold text-texto">{semana}</span> de 12</span><span>Objetivo: que entrenar sea costumbre</span></p>
+          <ol className="mt-2 grid grid-cols-12 gap-1" aria-hidden>
+            {Array.from({ length: 12 }, (_, i) => <li key={i} className={`h-2.5 rounded-full ${i < semana - 1 ? "bg-acento" : i === semana - 1 ? "bg-acento/60" : "bg-panel-2"}`} />)}
+          </ol>
+        </section>
+
+        {dia && (
+          <section aria-label="Tu sesión de hoy" className="entra relative mt-5 overflow-hidden rounded-3xl bg-panel shadow-[0_20px_40px_-24px_rgba(0,0,0,1)]" style={{ animationDelay: "120ms" }}>
+            <div className="aspect-[1/1] w-full pt-16"><Vitrina m={maquina} /></div>
+            <div className="pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-black/75 to-transparent p-4 pb-10">
+              <p className="text-sm font-semibold text-white/80">Hoy · {dia.ejercicios.length} ejercicios · {user.minutos} min</p>
+              <h2 className="titular mt-1 text-4xl text-white">{dia.nombre}</h2>
+            </div>
+            <div className="relative -mt-14 bg-gradient-to-t from-panel via-panel to-transparent p-4 pt-10">
+              <p className="flex items-center gap-2 text-sm text-suave"><span className="size-2.5 rounded-full" style={{ background: zona.color }} />Empiezas en la {maquina.nombre.toLowerCase()}, zona {zona.nombre.toLowerCase()}</p>
+              {primero && <p className="mt-0.5 font-semibold">{exerciseById.get(primero.exerciseId)?.nombre} · {primero.series}×{primero.reps}</p>}
+              <div className="mt-3 grid grid-cols-[1fr_auto] gap-2.5">
+                <Link href="/hoy" className="btn-1 text-lg"><Icon n="play" className="size-5" />Empezar</Link>
+                <Link href={`/mapa?m=${maquina.id}`} className="btn-2" aria-label="Dónde está la máquina"><Icon n="ubicacion" className="size-5" /></Link>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section aria-label="Coach" className="entra mt-5" style={{ animationDelay: "180ms" }}>
+          <Link href="/coach" className="flex min-h-14 items-center gap-3 rounded-2xl border border-linea bg-panel px-4 text-suave transition-transform duration-150 ease-salida active:scale-[0.98]">
+            <Icon n="coach" className="size-6 text-acento" />Pregúntale al coach…
+          </Link>
+          <ul className="-mx-4 mt-2.5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+            {RAPIDAS.map((q) => <li key={q} className="shrink-0"><Link href={`/coach?q=${encodeURIComponent(q)}`} className="chip bg-panel-2">{q}</Link></li>)}
+          </ul>
+        </section>
+
+        <section aria-label="Mensaje de tu entrenador" className="entra mt-5 flex gap-3 rounded-2xl bg-[#2a2208] p-4" style={{ animationDelay: "240ms" }}>
+          <span className="grid size-12 shrink-0 place-items-center rounded-full border-4 border-acento font-display text-lg font-extrabold">DO</span>
+          <div>
+            <p className="text-sm font-semibold text-white/75">Dani, tu entrenador</p>
+            <p className="mt-0.5 leading-snug">«{user.nombre}, el jueves a las 19:15 te reviso la sentadilla. Si algo te molesta antes, pregúntale al coach y me llega.»</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="t-gym" className="mt-8">
+          <h2 id="t-gym" className="titular text-3xl">Tu gimnasio</h2>
+          <ul className="mt-2 divide-y divide-linea">
+            {GIMNASIO.map(([href, titulo, detalle, icono, color]) => (
+              <li key={href}>
+                <Link href={href} className="flex min-h-16 items-center gap-3.5 py-2 active:opacity-70">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full border-[3px]" style={{ borderColor: color }}><Icon n={icono} className="size-5" /></span>
+                  <span className="min-w-0 flex-1"><span className="block font-semibold">{titulo}</span><span className="block text-sm text-suave">{detalle}</span></span>
+                  <Icon n="enviar" className="size-5 text-suave" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
     </>

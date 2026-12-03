@@ -5,7 +5,7 @@ import { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { ANIMACIONES, articulaciones, fase, interpolar, type Articulaciones, type V3 } from "@/lib/figura";
 
-const PIEL = "#d9a583", ROPA = "#ff5a1f", PANTALON = "#2b2f3a", METAL = "#b9bec9";
+const PIEL = "#d9a583", ROPA = "#3b6cf0", PANTALON = "#2b2f3a", METAL = "#b9bec9";
 const arriba = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), D = new THREE.Vector3();
 
 /** Coloca una cápsula o cilindro unitario (alto 1) entre dos puntos. */

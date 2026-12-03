@@ -8,7 +8,7 @@ export const Pagina = ({ titulo, sub, corto, children }: { titulo: string; sub?:
   <>
     <Cabecera titulo={corto ?? titulo} />
     <main className="mx-auto w-full max-w-lg px-4 pt-2 pb-28">
-      <h1 className={corto ? "text-3xl font-extrabold" : "sr-only"}>{titulo}</h1>
+      <h1 className={corto ? "titular text-5xl" : "sr-only"}>{titulo}</h1>
       {sub && <p className="mt-1 text-suave">{sub}</p>}
       <div className="mt-4 space-y-4">{children}</div>
     </main>
