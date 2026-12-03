@@ -45,3 +45,6 @@ next-env.d.ts
 /public/wasm/
 /public/models/
 !.env.example
+
+# Entregables del hackathon: se generan fuera del repositorio
+/entrega/
