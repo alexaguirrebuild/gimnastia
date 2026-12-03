@@ -1,6 +1,8 @@
+import { RoundedBox } from "@react-three/drei";
 import type { Machine } from "@/lib/types";
 
-const NEGRO = "#4b4f5b", METAL = "#aab0bd", GOMA = "#1d1f25";
+// Estructura con pintura en polvo, cromados y tapizado: lo que se ve en una sala de verdad.
+const NEGRO = "#2b2d34", METAL = "#d6dae2", GOMA = "#141519";
 type Pieza = [w: number, h: number, d: number, x: number, y: number, z: number, color?: string, rx?: number];
 
 /** Piezas de cada tipo de máquina, en proporción a su ancho, alto y fondo. */
@@ -24,6 +26,18 @@ function piezas(m: Machine, c: string): Pieza[] {
   }
 }
 
-export const Piezas = ({ m, color, brillo }: { m: Machine; color: string; brillo: boolean }) => piezas(m, color).map(([w, h, d, x, y, z, c = NEGRO, rx = 0], i) => (
-  <mesh key={i} position={[x, y, z]} rotation={[rx, 0, 0]}><boxGeometry args={[w, h, d]} /><meshStandardMaterial key={String(brillo)} color={c} emissive={brillo ? "#ff5a1f" : "#000000"} emissiveIntensity={brillo ? 0.12 : 0} roughness={0.55} metalness={c === METAL ? 0.6 : 0.1} /></mesh>
-));
+/** Material según la pieza: cromado, caucho, tapizado del color de la zona o estructura. */
+function Material({ c, color, brillo }: { c: string; color: string; brillo: boolean }) {
+  const cromado = c === METAL, goma = c === GOMA, tapizado = c === color;
+  return <meshStandardMaterial key={String(brillo)} color={c} emissive={brillo ? "#f2b400" : "#000000"} emissiveIntensity={brillo ? 0.18 : 0}
+    roughness={cromado ? 0.22 : goma ? 0.95 : tapizado ? 0.62 : 0.42} metalness={cromado ? 0.95 : tapizado || goma ? 0 : 0.35} />;
+}
+
+export const Piezas = ({ m, color, brillo }: { m: Machine; color: string; brillo: boolean }) => piezas(m, color).map(([w, h, d, x, y, z, c = NEGRO, rx = 0], i) => {
+  const r = Math.min(0.035, Math.min(w, h, d) * 0.3);
+  return (
+    <RoundedBox key={i} args={[w, h, d]} radius={r} smoothness={2} position={[x, y, z]} rotation={[rx, 0, 0]} castShadow receiveShadow>
+      <Material c={c} color={color} brillo={brillo} />
+    </RoundedBox>
+  );
+});
