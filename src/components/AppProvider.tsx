@@ -23,6 +23,8 @@ interface Datos {
   userId: string; users: User[]; premium: boolean;
   planes: Record<string, Plan>; sesiones: Record<string, Sesion>; salud: Record<string, Salud>; reservas: Record<string, string[]>;
   logs: WorkoutLog[]; referencias: Dataset;
+  /** true cuando el visitante ya ha pasado la bienvenida (nombre o demo). */
+  bienvenida?: boolean;
 }
 const CLAVE = "gymmate-v3";
 const inicial = (): Datos => ({

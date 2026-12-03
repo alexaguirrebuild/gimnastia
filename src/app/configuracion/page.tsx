@@ -29,6 +29,7 @@ export default function ConfiguracionPage() {
           <select className="campo mt-2" value={user.id} onChange={(e) => actualizar(() => ({ userId: e.target.value }))}>{d.users.map((u) => <option key={u.id} value={u.id}>{u.nombre} ({u.nivel})</option>)}</select>
         </label>
         <Link href="/perfil" className="btn-2 w-full">Editar mi perfil</Link>
+        <button className="btn-2 w-full" onClick={() => actualizar(() => ({ bienvenida: false }))}>Volver a la bienvenida</button>
         <p className="text-sm text-suave">Tus datos se guardan solo en este dispositivo.</p>
       </section>
       <section className="card space-y-3">

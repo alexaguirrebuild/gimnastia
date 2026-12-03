@@ -7,7 +7,7 @@ import { Icon, type Icono } from "./icons";
 import { IA, NORMALES } from "./secciones";
 
 const TABS: [string, string, Icono][] = [["/", "Inicio", "inicio"], ["/coach", "Coach", "coach"], ["/acceso", "Acceso", "qr"], ["/perfil", "Perfil", "perfil"]];
-const SIN_NAV = /^\/(tour|tecnica\/.+|entrenador\/.+)/;
+const SIN_NAV = /^\/(tour|demo|tecnica\/.+|entrenador\/.+)/;
 
 export function Cabecera({ titulo }: { titulo: string }) {
   const menu = useRef<HTMLDialogElement>(null);
@@ -28,7 +28,8 @@ export function Cabecera({ titulo }: { titulo: string }) {
               <Icon n={s.icono} />{s.titulo}{s.ia && !premium && <Icon n="candado" className="ml-auto size-5" />}
             </Link>
           ))}
-          <Link href="/configuracion" onClick={cerrar} className="mt-auto flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold"><Icon n="ajustes" />Configuración</Link>
+          <Link href="/demo" onClick={cerrar} className="mt-auto flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold"><Icon n="camara" />Ver la demo en vídeo</Link>
+          <Link href="/configuracion" onClick={cerrar} className="flex min-h-12 items-center gap-3 rounded-xl px-3 font-semibold"><Icon n="ajustes" />Configuración</Link>
         </nav>
       </dialog>
     </header>

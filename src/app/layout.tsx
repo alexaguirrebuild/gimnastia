@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed } from "next/font/google";
 import { AppProvider } from "@/components/AppProvider";
+import { Bienvenida } from "@/components/Bienvenida";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
@@ -25,6 +26,7 @@ FINISH: sin revisar y sin documentar es sin terminar.
         <AppProvider>
           {children}
           <Nav />
+          <Bienvenida />
         </AppProvider>
       </body>
     </html>
