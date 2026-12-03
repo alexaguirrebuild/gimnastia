@@ -9,7 +9,7 @@ import { Cabecera } from "./Nav";
 const Vitrina = dynamic(() => import("./MaquinaVitrina"), { ssr: false, loading: () => <div className="size-full animate-pulse bg-panel-2" /> });
 
 // Demo: semana del socio dentro de sus 12 primeras (los 3 meses en los que se decide si se queda).
-const SEMANA: Record<string, number> = { lucia: 3, marcos: 9 };
+const SEMANA: Record<string, number> = { lucia: 3, marcos: 9, socio: 1 };
 const RAPIDAS = ["¿Qué hago hoy?", "¿Qué como después de entrenar?", "Me molesta la rodilla en la sentadilla"];
 
 const GIMNASIO: [href: string, titulo: string, detalle: string, icono: Icono, color: string][] = [
