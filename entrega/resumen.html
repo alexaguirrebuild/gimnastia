@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>GimnastIA · Ficha resumen</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 0; }
+:root { --tinta: #15161a; --suave: #5b5f69; --acento: #f2b400; --fondo: #f6f5f1; --rojo: #e0321f; --azul: #3b6cf0; --verde: #17a65c; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 210mm; height: 297mm; }
+body { font: 400 8.5pt/1.34 "Barlow", "Segoe UI", sans-serif; color: var(--tinta); background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.hoja { width: 210mm; height: 297mm; padding: 11mm 12mm 8mm; display: flex; flex-direction: column; gap: 3.8mm; overflow: hidden; }
+h1, h2, .num { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em; }
+
+header { display: flex; justify-content: space-between; align-items: flex-end; background: #0e0f11; color: #f2f0ea; margin: -11mm -12mm 0; padding: 8mm 12mm 5.5mm; }
+header h1 { font-size: 34pt; line-height: .85; }
+header h1 b { color: var(--acento); font-weight: 800; }
+header .tag { font-size: 12.5pt; font-weight: 500; margin-top: 2.5mm; }
+header .meta { text-align: right; font-size: 8.5pt; color: #b9bcc4; line-height: 1.5; }
+header .meta strong { color: var(--acento); font: 800 11pt/1.2 "Barlow Condensed", sans-serif; letter-spacing: .06em; text-transform: uppercase; display: block; }
+.marcador { display: inline-block; border: 1px dashed var(--acento); color: var(--acento); border-radius: 4px; padding: 0 4px; }
+
+h2 { font-size: 12.5pt; line-height: 1; margin-bottom: 1.8mm; display: flex; align-items: center; gap: 2mm; }
+h2::before { content: ""; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--c, var(--acento)); flex: none; }
+p + p { margin-top: 1.3mm; }
+ul { list-style: none; display: grid; gap: 1.1mm; }
+li { padding-left: 3.6mm; position: relative; }
+li::before { content: ""; position: absolute; left: 0; top: .55em; width: 1.6mm; height: 1.6mm; border-radius: 50%; background: var(--c, var(--acento)); }
+strong { font-weight: 700; }
+
+.reto { background: var(--fondo); border-radius: 3mm; padding: 2.6mm 4mm; font-size: 8.9pt; }
+.reto em { font-style: normal; font-weight: 700; }
+.fila { display: grid; gap: 5mm; }
+.f2 { grid-template-columns: 1fr 1fr; }
+.f3 { grid-template-columns: 1fr 1fr 1fr; }
+.datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-top: 1mm; }
+.dato { background: var(--fondo); border-radius: 2.5mm; padding: 2mm 2.6mm; font-size: 7.6pt; line-height: 1.3; }
+.dato .num { font-size: 19pt; line-height: 1; color: var(--c); display: block; }
+.clave { background: #fff6d6; border-radius: 2.5mm; padding: 2.4mm 3mm; margin-top: 1.6mm; font-weight: 600; }
+.funciones { display: block; columns: 2; column-gap: 6mm; }
+.funciones li { break-inside: avoid; margin-bottom: 1.1mm; }
+.caja { background: var(--fondo); border-radius: 3mm; padding: 3mm 3.6mm; }
+.precio { display: flex; gap: 3mm; margin-top: 1.6mm; }
+.precio div { flex: 1; background: #fff; border-radius: 2mm; padding: 1.8mm 2.4mm; font-size: 8pt; }
+.precio .num { font-size: 12pt; display: block; line-height: 1.05; }
+
+footer { margin-top: auto; display: grid; grid-template-columns: 1fr auto; gap: 5mm; align-items: end; border-top: 1px solid #e3e1da; padding-top: 3mm; }
+.enlaces { font-size: 8.6pt; line-height: 1.55; }
+.enlaces b { display: inline-block; width: 30mm; }
+.fuentes { font-size: 6.6pt; color: var(--suave); margin-top: 2mm; line-height: 1.35; }
+.qr { display: flex; align-items: center; gap: 3mm; }
+.qr svg { width: 25mm; height: 25mm; }
+.qr span { font: 800 11pt/1.05 "Barlow Condensed", sans-serif; text-transform: uppercase; width: 22mm; }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header>
+    <div>
+      <h1>Gimnast<b>IA</b></h1>
+      <p class="tag">IA que entrena a tus socios y hace crecer tu gimnasio</p>
+    </div>
+    <div class="meta">
+      <strong>AI Boost · Comunidad de Madrid</strong>
+      <span class="marcador">Grupo [XX]</span> · <span class="marcador">[Nombres del equipo]</span>
+    </div>
+  </header>
+
+  <div class="reto"><em>Reto:</em> ¿cómo hacer accesible la inteligencia artificial a una pyme y demostrar un impacto empresarial tangible? <em>Nuestra pyme: el gimnasio.</em> El 69 % de los centros de fitness en España son de operadores independientes, sin equipo técnico ni presupuesto para crear su propia IA.<sup>3</sup></div>
+
+  <div class="fila f2">
+    <section>
+      <h2 style="--c: var(--rojo)">La necesidad</h2>
+      <p>Cada vez hay más competencia, y que un socio <strong>se quede</strong> importa tanto como que <strong>se inscriba</strong>. El novato abandona pronto: no sabe usar las máquinas, le da vergüenza preguntar y se estanca. Entre 1 de cada 5 y casi la mitad de las altas se van en los primeros 90 días, según el estudio.<sup>4</sup></p>
+      <div class="datos">
+        <div class="dato" style="--c: var(--rojo)"><span class="num">50 %</span>de quienes no van dice que ir le da miedo<sup>1</sup></div>
+        <div class="dato" style="--c: var(--azul)"><span class="num">7 de 10</span>mujeres se sienten intimidadas en el gimnasio<sup>2</sup></div>
+        <div class="dato" style="--c: #b88900"><span class="num">5.806</span>gimnasios compiten en España<sup>3</sup></div>
+      </div>
+    </section>
+    <section>
+      <h2>La solución</h2>
+      <p>Un <strong>entrenador personal con IA con la marca del gimnasio</strong>. Conoce sus máquinas y su sala, y resuelve las dudas del socio sobre entrenamiento, nutrición, salud y lo que le pasa ese día. Cuando algo no le corresponde, como una molestia o una lesión, deriva a un entrenador o a un fisio del centro.</p>
+      <p class="clave">El socio aprende y avanza sin exponerse: sin miedo al ridículo ni vergüenza de preguntar. Y confía, porque detrás está la marca de su gimnasio, no una IA genérica.</p>
+    </section>
+  </div>
+
+  <section>
+    <h2 style="--c: var(--azul)">Qué hace ya el prototipo</h2>
+    <ul class="funciones" style="--c: var(--azul)">
+      <li><strong>Coach en la sala:</strong> responde con la máquina concreta, el ejercicio y qué comer, y ofrece cita con entrenador o fisio.</li>
+      <li><strong>Plan con IA:</strong> entrenamiento y nutrición que solo usan las máquinas de ese gimnasio.</li>
+      <li><strong>Gimnasio en 3D:</strong> mapa con la ruta hasta cada máquina y recorrido para incrustar en la web del centro.</li>
+      <li><strong>Técnica en vivo:</strong> la cámara cuenta repeticiones y corrige la sentadilla y el curl, con nota frente a la técnica grabada por sus entrenadores.</li>
+      <li><strong>35 ejercicios animados en 3D</strong>, o vídeos propios del gimnasio.</li>
+      <li><strong>Salud y Apple Watch:</strong> importa pasos, pulso y sueño desde Apple Salud con un Atajo de iPhone.</li>
+      <li><strong>Funciones con IA como plan Premium:</strong> en el plan normal aparecen bloqueadas.</li>
+      <li><strong>Venta extra:</strong> recomienda productos del bar del propio gimnasio, respetando las alergias del socio.</li>
+    </ul>
+  </section>
+
+  <div class="fila f3">
+    <section class="caja">
+      <h2 style="--c: var(--verde)">Impacto en el gimnasio</h2>
+      <ul style="--c: var(--verde)">
+        <li><strong>Captación:</strong> convierte en socio a quien duda por falta de experiencia.</li>
+        <li><strong>Retención (LTV):</strong> frena la fuga de quien se estanca.</li>
+        <li><strong>Facturación:</strong> consecuencia de las dos anteriores, más la venta extra.</li>
+      </ul>
+      <p style="margin-top:1.6mm">3 meses gratis para todos los socios. Desde el 4.º mes, quien quiera seguir paga un <span class="marcador">+[X] %</span> fijado por el gimnasio.</p>
+    </section>
+    <section class="caja">
+      <h2>Modelo de negocio</h2>
+      <p>Nuestro cliente es <strong>el gimnasio</strong>, no el socio.</p>
+      <div class="precio">
+        <div><span class="num">Set-up</span>Pago único: marca, sala y máquinas.</div>
+        <div><span class="num">Fee mensual</span>Mantenimiento, mejoras e incidencias.</div>
+      </div>
+      <p style="margin-top:1.6mm">Tarifa según el tamaño del club. Coste por socio bajo: margen alto, y al gimnasio le basta con salvar unos pocos socios para recuperarla.</p>
+    </section>
+    <section class="caja">
+      <h2 style="--c: var(--rojo)">Viabilidad y seguridad</h2>
+      <ul style="--c: var(--rojo)">
+        <li>Desplegado: Next.js en Vercel e IA de Claude (Anthropic).</li>
+        <li>La IA solo usa el catálogo del centro; el código lo valida.</li>
+        <li>Sin dietas extremas. Menores, embarazo o condiciones médicas: a un profesional.</li>
+        <li>La cámara se analiza en el móvil (MediaPipe): el vídeo no sale.</li>
+        <li>Datos de salud en el dispositivo; a la IA no llegan ni nombre ni datos médicos. Si falla, responde un motor local.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section>
+    <h2 style="--c: #8a8d96">Próximos pasos</h2>
+    <p>Piloto con un gimnasio real (su sala, sus entrenadores y sus altas y bajas como referencia), app nativa para Apple Salud y Health Connect, y panel del dueño con socios en riesgo.</p>
+  </section>
+
+  <footer>
+    <div>
+      <div class="enlaces">
+        <div><b>Prototipo</b>gymmate-tau.vercel.app</div>
+        <div><b>Recorrido 3D</b>gymmate-tau.vercel.app/tour</div>
+        <div><b>Presentación</b>gimnastia-pitch.vercel.app</div>
+        <div><b>Código</b>github.com/x1nGGG089/GimnastIA</div>
+      </div>
+      <p class="fuentes">Prototipo con un gimnasio de ejemplo (plano, máquinas, horarios y clínica colaboradora inventados). Fuentes: 1 PureGym, encuesta Censuswide a 1.000 no socios, R. Unido, 2019. 2 Planet Fitness, «Los españoles y el gimnasio». 3 España Activa y Deloitte, I Informe Anual del Sector del Fitness en España, 2025. 4 Gymdesk, Gym Retention Benchmarks 2026; Wodify (datos prepandemia).</p>
+    </div>
+    <div class="qr"><svg height="300" width="300" viewBox="0 0 25 25" role="img"><path fill="transparent" d="M0,0 h25v25H0z" shape-rendering="crispEdges"></path><path fill="#0e0f11" d="M0 0h7v1H0zM8 0h1v1H8zM10 0h2v1H10zM13 0h4v1H13zM18,0 h7v1H18zM0 1h1v1H0zM6 1h1v1H6zM8 1h1v1H8zM12 1h3v1H12zM18 1h1v1H18zM24,1 h1v1H24zM0 2h1v1H0zM2 2h3v1H2zM6 2h1v1H6zM8 2h4v1H8zM14 2h2v1H14zM18 2h1v1H18zM20 2h3v1H20zM24,2 h1v1H24zM0 3h1v1H0zM2 3h3v1H2zM6 3h1v1H6zM8 3h8v1H8zM18 3h1v1H18zM20 3h3v1H20zM24,3 h1v1H24zM0 4h1v1H0zM2 4h3v1H2zM6 4h1v1H6zM9 4h1v1H9zM11 4h1v1H11zM13 4h1v1H13zM15 4h2v1H15zM18 4h1v1H18zM20 4h3v1H20zM24,4 h1v1H24zM0 5h1v1H0zM6 5h1v1H6zM8 5h3v1H8zM13 5h1v1H13zM16 5h1v1H16zM18 5h1v1H18zM24,5 h1v1H24zM0 6h7v1H0zM8 6h1v1H8zM10 6h1v1H10zM12 6h1v1H12zM14 6h1v1H14zM16 6h1v1H16zM18,6 h7v1H18zM10 7h2v1H10zM14 7h2v1H14zM0 8h2v1H0zM4 8h3v1H4zM10 8h1v1H10zM12 8h1v1H12zM14 8h2v1H14zM19 8h1v1H19zM21,8 h4v1H21zM0 9h3v1H0zM5 9h1v1H5zM7 9h2v1H7zM11 9h1v1H11zM14 9h2v1H14zM17 9h1v1H17zM20 9h2v1H20zM23 9h1v1H23zM1 10h2v1H1zM5 10h7v1H5zM13 10h3v1H13zM17 10h6v1H17zM0 11h3v1H0zM4 11h2v1H4zM8 11h2v1H8zM12 11h1v1H12zM15 11h1v1H15zM19 11h1v1H19zM22 11h2v1H22zM2 12h1v1H2zM6 12h1v1H6zM11 12h2v1H11zM17 12h3v1H17zM21,12 h4v1H21zM0 13h3v1H0zM5 13h1v1H5zM8 13h6v1H8zM15 13h2v1H15zM20 13h1v1H20zM23 13h1v1H23zM2 14h3v1H2zM6 14h2v1H6zM9 14h3v1H9zM13 14h4v1H13zM18 14h5v1H18zM2 15h1v1H2zM4 15h1v1H4zM11 15h2v1H11zM15 15h1v1H15zM19 15h2v1H19zM22 15h2v1H22zM0 16h4v1H0zM6 16h1v1H6zM11 16h2v1H11zM16 16h7v1H16zM8 17h1v1H8zM10 17h2v1H10zM13 17h4v1H13zM20 17h1v1H20zM0 18h7v1H0zM9 18h4v1H9zM14 18h1v1H14zM16 18h1v1H16zM18 18h1v1H18zM20 18h1v1H20zM0 19h1v1H0zM6 19h1v1H6zM8 19h1v1H8zM10 19h3v1H10zM14 19h1v1H14zM16 19h1v1H16zM20,19 h5v1H20zM0 20h1v1H0zM2 20h3v1H2zM6 20h1v1H6zM8 20h1v1H8zM12 20h1v1H12zM16 20h8v1H16zM0 21h1v1H0zM2 21h3v1H2zM6 21h1v1H6zM10 21h2v1H10zM13 21h1v1H13zM15 21h1v1H15zM17 21h3v1H17zM22,21 h3v1H22zM0 22h1v1H0zM2 22h3v1H2zM6 22h1v1H6zM10 22h4v1H10zM15 22h4v1H15zM21 22h1v1H21zM23 22h1v1H23zM0 23h1v1H0zM6 23h1v1H6zM8 23h3v1H8zM15 23h1v1H15zM18 23h6v1H18zM0 24h7v1H0zM8 24h1v1H8zM12 24h1v1H12zM15 24h1v1H15zM17 24h2v1H17zM22,24 h3v1H22z" shape-rendering="crispEdges"></path></svg><span>Pruébalo en el móvil</span></div>
+  </footer>
+</div>
+</body>
+</html>
