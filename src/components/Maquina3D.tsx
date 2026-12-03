@@ -29,7 +29,7 @@ function piezas(m: Machine, c: string): Pieza[] {
 /** Material según la pieza: cromado, caucho, tapizado del color de la zona o estructura. */
 function Material({ c, color, brillo }: { c: string; color: string; brillo: boolean }) {
   const cromado = c === METAL, goma = c === GOMA, tapizado = c === color;
-  return <meshStandardMaterial key={String(brillo)} color={c} emissive={brillo ? "#ff5a1f" : "#000000"} emissiveIntensity={brillo ? 0.18 : 0}
+  return <meshStandardMaterial key={String(brillo)} color={c} emissive={brillo ? "#f2b400" : "#000000"} emissiveIntensity={brillo ? 0.18 : 0}
     roughness={cromado ? 0.22 : goma ? 0.95 : tapizado ? 0.62 : 0.42} metalness={cromado ? 0.95 : tapizado || goma ? 0 : 0.35} />;
 }
 

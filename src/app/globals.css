@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* Mundo: suelo de caucho de la sala + colores de los discos olímpicos (rojo, azul, verde) y el naranja de la marca.
-   El naranja marca la acción principal. */
+/* Mundo: suelo de caucho de la sala + colores de los discos olímpicos (25 rojo, 20 azul, 15 amarillo, 10 verde).
+   El amarillo hace de cinta de suelo: marca la acción principal. */
 @theme {
   --color-suelo: #0e0f11;
   --color-panel: #18191d;
@@ -9,7 +9,7 @@
   --color-linea: #34363e;
   --color-texto: #f2f0ea;
   --color-suave: #a7abb6;
-  --color-acento: #ff5a1f;
+  --color-acento: #f2b400;
   --color-rojo: #e0321f;
   --color-azul: #3b6cf0;
   --color-verde: #17a65c;
@@ -34,7 +34,7 @@ h1, h2 { text-wrap: balance; }
 
 @utility titular { @apply font-display font-extrabold uppercase leading-[0.92] tracking-[-0.01em]; }
 @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-4 py-3 text-center font-bold transition-transform duration-150 ease-salida active:scale-[0.97] disabled:opacity-50; }
-@utility btn-1 { @apply btn bg-acento text-suelo shadow-[0_6px_18px_-8px_rgba(255,90,31,0.55)]; }
+@utility btn-1 { @apply btn bg-acento text-suelo shadow-[0_6px_18px_-8px_rgba(242,180,0,0.55)]; }
 @utility btn-2 { @apply btn border border-linea bg-panel-2; }
 @utility card { @apply rounded-2xl bg-panel p-4 shadow-[0_12px_28px_-18px_rgba(0,0,0,0.9)]; }
 @utility campo { @apply min-h-12 w-full rounded-xl border border-linea bg-panel-2 px-3 py-2 text-base; }

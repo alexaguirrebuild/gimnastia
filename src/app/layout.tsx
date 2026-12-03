@@ -16,7 +16,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh antialiased">
         {/*
 THESIS: la app del gimnasio es la sala en el bolsillo, no un chat ni un catálogo de tarjetas. Rechaza el dashboard de fitness neón y el chatbot de burbujas.
-OWN-WORLD: suelo de caucho granulado #0e0f11, los cuatro colores de los discos olímpicos como colores de zona, naranja de marca para la acción, Barlow Condensed 800 en caja alta, máquinas 3D con luz de nave.
+OWN-WORLD: suelo de caucho granulado #0e0f11, los cuatro colores de los discos olímpicos como colores de zona, cinta amarilla de suelo para la acción, Barlow Condensed 800 en caja alta, máquinas 3D con luz de nave.
 STORY: el socio de 3 meses ve su semana, pregunta al coach y recibe la máquina real de su sala, qué hacer, qué comer y a quién pedir ayuda.
 FIRST VIEWPORT: saludo grande, la máquina de hoy girando en 3D con el botón Empezar, y la barra del coach.
 FORM: mundo fijado por el encargo (coherente con el pitch), sin tirada.

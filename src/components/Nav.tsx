@@ -51,7 +51,7 @@ export function Nav() {
               <li key={href} className="flex-1">
                 <Link href={href} aria-current={on ? "page" : undefined} className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${on ? "text-texto" : "text-suave"}`}>
                   {coach
-                    ? <span className={`-mt-5 grid size-14 place-items-center rounded-full border-4 border-suelo text-suelo shadow-[0_8px_20px_-6px_rgba(255,90,31,0.6)] transition-transform duration-150 ease-salida active:scale-95 ${on ? "bg-acento" : "bg-acento/90"}`}><Icon n="coach" className="size-7" /></span>
+                    ? <span className={`-mt-5 grid size-14 place-items-center rounded-full border-4 border-suelo text-suelo shadow-[0_8px_20px_-6px_rgba(242,180,0,0.6)] transition-transform duration-150 ease-salida active:scale-95 ${on ? "bg-acento" : "bg-acento/90"}`}><Icon n="coach" className="size-7" /></span>
                     : <Icon n={icono} className="size-7" />}
                   <span className={coach ? "text-acento" : ""}>{label}</span>
                 </Link>

@@ -5,7 +5,7 @@ Entrenador personal con IA que un gimnasio ofrece a sus socios con su propia mar
 Proyecto del **Grupo 1** para el hackathon AI Boost de la Comunidad de Madrid.
 
 - App desplegada: https://gymmate-tau.vercel.app
-- Presentación: https://gimnastia-pitch.vercel.app
+- Presentación: https://gimnastia-pitch.vercel.app (fuentes de los datos en [FUENTES.md](FUENTES.md))
 
 ## Cómo ejecutarlo
 
@@ -14,7 +14,7 @@ Requiere Node 22 o superior.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # 17 pruebas: nutrición segura, planes, rutas, técnica y salud
+npm test           # 20 pruebas: nutrición segura, planes, coach, rutas, técnica y salud
 ```
 
 - **IA (opcional):** copia `.env.example` a `.env.local` y pon `ANTHROPIC_API_KEY`. Sin clave, o si la API falla, responde un motor local y la app sigue funcionando.

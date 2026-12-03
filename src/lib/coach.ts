@@ -26,6 +26,7 @@ export const SUGERENCIAS = [
   "¿Qué como después de entrenar?",
   "Quiero trabajar espalda",
   "Es mi primera semana y no sé por dónde empezar",
+  "He dormido mal, ¿qué hago hoy?",
 ];
 
 // Más específico primero: "remo en polea" antes que "remo".
@@ -49,6 +50,8 @@ const RE_MEDICO = /dolor (en el )?pecho|mareo|me mareo|tension|corazon|pecho me|
 const RE_COMIDA = /que como|como despues|como antes|comer|comida|dieta|proteina|cena|desayun|merienda|hambre|batido|barrita|suplement|nutricion/;
 const RE_BEBER = /beber|bebida|hidrat|sed|isoton/;
 const RE_NUEVO = /primera (vez|semana)|no se (por donde|que hacer|usar)|perdid|nuevo|verguenza|me agobia/;
+const RE_CANSADO = /dormido mal|dormi mal|dormido poco|dormi poco|sin dormir|no he dormido|cansad|agotad|sin energia|reventad/;
+const RE_SIN_COMER = /no he comido|he comido poco|comido poco|sin comer|en ayunas/;
 const RE_HOY = /\bhoy\b|rutina|toca|entreno|plan|que hago/;
 
 function momentoComida(t: string): Momento {
@@ -122,6 +125,21 @@ export function responderLocal(pregunta: string, user: User, plan: Plan | null, 
     if (!r.ejercicios.length && dia) r.ejercicios = dia.ejercicios.slice(0, 3).map(({ exerciseId, series, reps }) => ({ exerciseId, series, reps }));
     r.machineId = r.machineId ?? dia?.ejercicios.find((e) => e.machineId)?.machineId ?? null;
     frases.push("Normal. Hoy haz solo estos tres y reserva 30 minutos con David: te enseña la sala y te ajusta las máquinas.");
+  }
+
+  // Mal día: misma sesión, más corta y más suave. Con dolor o síntomas manda lo anterior.
+  const cansado = RE_CANSADO.test(t), sinComer = RE_SIN_COMER.test(t);
+  if (!dolor && !medico && (cansado || sinComer)) {
+    if (dia && !r.ejercicios.length) {
+      r.ejercicios = dia.ejercicios.slice(0, 3).map(({ exerciseId, series, reps }) => ({ exerciseId, series: Math.max(2, series - 1), reps }));
+      r.machineId = r.machineId ?? dia.ejercicios.find((e) => e.machineId)?.machineId ?? null;
+    }
+    if (cansado) frases.push("Hoy, versión suave: tres ejercicios y una serie menos de cada uno. Sin récords: técnica limpia y sal con energía.");
+    if (sinComer) {
+      r.comida = r.comida ?? comidaDelPlan(plan, "antes");
+      r.productoId = r.productoId ?? productoPara("antes", user.alergias)?.id ?? null;
+      frases.push("Antes de empezar, come algo ligero con hidrato; si te mareas, para y avisa en sala.");
+    }
   }
 
   if (!frases.length || (RE_HOY.test(t) && !r.ejercicios.length)) {

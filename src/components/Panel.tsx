@@ -15,11 +15,11 @@ const RAPIDAS = ["¿Qué hago hoy?", "¿Qué como después de entrenar?", "Me mo
 const GIMNASIO: [href: string, titulo: string, detalle: string, icono: Icono, color: string][] = [
   ["/mapa", "La sala en 3D", "Encuentra cada máquina", "centro", "#3b6cf0"],
   ["/reservas", "Reservar clase", "Hoy hay 5 clases", "reserva", "#17a65c"],
-  ["/plan", "Mi plan", "Hecho con las máquinas de aquí", "plan", "#ff5a1f"],
+  ["/plan", "Mi plan", "Hecho con las máquinas de aquí", "plan", "#f2b400"],
   ["/nutricion", "Nutrición", "Menú del día y la compra", "nutricion", "#e0321f"],
   ["/tecnica", "Técnica con cámara", "Te corrige la sentadilla en vivo", "camara", "#3b6cf0"],
   ["/entrenamientos", "Ejercicios", "Cómo se hace cada uno", "pesas", "#17a65c"],
-  ["/entrenamientos?casa=1", "En casa", "Sin máquinas", "casa", "#ff5a1f"],
+  ["/entrenamientos?casa=1", "En casa", "Sin máquinas", "casa", "#f2b400"],
   ["/salud", "Salud y reloj", "Pasos, pulso y sueño", "salud", "#e0321f"],
 ];
 
